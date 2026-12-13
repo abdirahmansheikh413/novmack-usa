@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# NovMack USA
 
-## Getting Started
+Fleet management platform for commercial trucking: vehicles, drivers, repairs, maintenance, invoices and expenses.
 
-First, run the development server:
+Phase 1 MVP in progress. See [TASKS.md](TASKS.md) for status and [docs/](docs/) for architecture, database, security and requirements.
+
+## Run it locally (macOS)
+
+Requirements: Node 22+, Docker Desktop (running).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npx supabase start          # local Postgres, Auth, Storage and an email inbox (first run downloads images)
+npx supabase db reset       # apply migrations
+npx supabase status -o env  # copy API_URL, PUBLISHABLE_KEY, SECRET_KEY into .env.local (see .env.example)
+npm run dev                 # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Emails (verification, password reset) are not sent locally. Open the local inbox at http://127.0.0.1:54324.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint
+npm run typecheck
+npm test            # unit + database security tests (needs local Supabase)
+npm run test:e2e    # browser tests (builds the app; needs local Supabase)
+npm run build
+```
 
-## Learn More
+## Project layout
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `app/(marketing)` public site · `app/(auth)` sign-in flows · `app/(dashboard)` the app · `app/driver` mobile portal · `app/onboarding`
+- `lib/supabase` clients · `lib/auth` session, guards, role permissions · `lib/validation` Zod schemas · `lib/services` server-side writes
+- `supabase/migrations` database schema and security policies · `supabase/templates` auth emails
+- `tests/unit`, `tests/db`, `tests/e2e`

@@ -1,0 +1,101 @@
+# Architecture
+
+## Overview
+
+```mermaid
+flowchart LR
+  B[Browser / installed PWA] -->|HTTPS| N[Next.js on Vercel]
+  N -->|anon key + user JWT cookie| SB[(Supabase Postgres + RLS)]
+  N -->|signed upload / download URLs| ST[(Supabase Storage, private buckets)]
+  N -.->|service role, server-only| SB
+  SB --> AU[Supabase Auth: email + password, verification, reset]
+```
+
+One Next.js app serves the marketing site, auth, the desktop dashboard and the mobile driver portal. Supabase supplies the database, auth and file storage. There is no separate backend service in Phase 1.
+
+## Key decisions
+
+| Decision | Choice | Why |
+|---|---|---|
+| Rendering | Server Components + Server Actions | Data is fetched on the server with the user's own session, so RLS applies and no API layer has to be duplicated. |
+| Data access | `@supabase/ssr` with cookie sessions | The official way to use Supabase Auth with the App Router; the same session works in proxy.ts, server components and actions. |
+| Authorization | RLS **and** server guards | RLS is the last line of defence (even a bug in our code can't leak another org's data); guards give clear errors and stop wasted work. |
+| Tenancy | Shared schema, `organization_id` on every row | Simplest model that Postgres RLS handles well; scales to thousands of orgs. |
+| Active organization | Stored in `profiles.active_organization_id` | A user can belong to more than one org later; Phase 1 UI assumes one. |
+| Money | `bigint` cents | Avoids floating-point rounding in totals and reports. |
+| Files | Private buckets, path `org/{org_id}/{entity}/{uuid}.{ext}` | Storage policies can check the org from the path; nothing is public. |
+| Uploads | Browser uploads directly to Storage with a signed upload URL issued by the server after validation | Large files never pass through Vercel function limits; the server still decides what may be uploaded. |
+| Duplicate invoices | SHA-256 of file computed in browser, verified server-side after upload, plus (vendor, invoice number, total) match | Catches both identical files and re-scanned copies of the same invoice. |
+| Rate limiting | Postgres-backed fixed-window counter (`app.rate_limit` table + function) | No extra paid service needed in Phase 1; swap for Upstash/Vercel KV later behind the same interface. |
+| PWA | Web manifest + small service worker caching the app shell only | Installable on phones; no offline data sync in Phase 1 (avoids stale/insecure cached records). |
+| Charts | Recharts | Requested; works well with server-computed series. |
+| Validation | Zod 4 schemas shared by forms and server | One source of truth for rules. |
+| Tests | Vitest (units, services, RLS via local Supabase), Playwright (e2e, mobile viewport, axe) | Requested; local Supabase in Docker makes real RLS tests possible. |
+
+## Versions (checked 2026-12-13)
+
+Next 16.5 · React 19.3 · Tailwind 4.3 · @supabase/supabase-js 2.120 · @supabase/ssr 0.12 · Zod 4.6 · Recharts 3.11 · Vitest 5.1 · Playwright 1.66 · lucide-react latest.
+
+TypeScript: **5.x** (decided in M1). `create-next-app` 16.5 pins `typescript ^5` and typescript-eslint targets 5.x; TypeScript 7 can be adopted once both support it.
+
+## Decisions made during Milestone 1
+
+| Decision | Why |
+|---|---|
+| **Cache Components off** (`cacheComponents: false`) | Next 16 turns it on by default. With it on, every session/cookie read must sit inside `<Suspense>` or the build fails. Almost every app page is per-user, so it added complexity with no caching benefit yet. Marketing pages are still pre-rendered as static. Revisit when dashboards get heavy. |
+| **`proxy.ts`, not `middleware.ts`** | Next 16 renamed Middleware to Proxy. It only refreshes the Supabase session and does optimistic redirects; real checks are in `lib/auth/guards.ts` and RLS. |
+| **Email links use token hashes** (`/auth/confirm?token_hash=…`) | Supabase's default PKCE links only work in the browser that started sign-up. Drivers often open email on a different device. Custom templates live in `supabase/templates/`. |
+| **Server Actions + `useActionState`** for every form | Validation errors come back per field; forms work before JavaScript loads. Passwords are never echoed back. |
+| **Native `<select>`** in forms | Best on phones and posts cleanly in FormData. |
+| **Organization address as columns** (not JSON) | Lets the database validate each part. |
+| **Lead forms written with the service role** | `demo_requests` has no RLS policies at all (nobody can read or write it from a browser). The server validates, rate-limits by IP, then inserts. |
+| **Rate limiter callable only by the service role** | Otherwise anyone with the public key could call it with fake keys. |
+| **Sidebar state in a cookie** | Server renders the right width immediately (no flash). |
+| **CSP without nonces** | Nonces would force every page dynamic. `script-src` includes `'unsafe-inline'`; noted in SECURITY.md. |
+
+## Local environment (this Mac)
+
+Present: Node 24, npm 11, git, Docker, gh.
+Supabase CLI is a dev dependency (`npx supabase …`). Vercel CLI is not needed until deployment, which needs your approval.
+
+## Folder structure
+
+Follows the brief's layout:
+
+```text
+app/
+  (marketing)/   home, features, fleet-solutions, driver-solutions, about, contact, demo, privacy, terms
+  (auth)/        login, register, verify, forgot-password, reset-password, invite/[token]
+  (dashboard)/   overview, fleet, drivers, repairs, maintenance, invoices, expenses, documents, settings
+  driver/        mobile portal: home, vehicle, report, documents, profile
+  onboarding/    create organization
+  api/           upload-url, export/[kind].csv, health
+components/ui|dashboard|fleet|repairs|invoices|maintenance|marketing
+lib/supabase (browser.ts, server.ts, admin.ts, proxy.ts)
+lib/auth (session.ts, guards.ts, permissions.ts)
+lib/validation (zod schemas)   lib/services (one file per domain, all mutations)
+supabase/migrations, supabase/seed.sql   tests/unit|db|e2e   docs/
+```
+
+Deviation: `onboarding/` sits outside `(dashboard)` because a signed-in user with no organization must reach it, while every `(dashboard)` route requires an organization.
+
+## Permissions model
+
+`lib/auth/permissions.ts` maps role → capabilities. The same map drives nav visibility, server guards and (mirrored in SQL) RLS policies.
+
+| Capability | Owner | Manager | Driver | Accountant |
+|---|---|---|---|---|
+| Org settings, invite/remove members, roles | ✓ | | | |
+| Vehicles & drivers: create/edit/archive | ✓ | ✓ | | |
+| Vehicles: read | all | all | assigned only | all |
+| Repairs: report | ✓ | ✓ | assigned vehicles | |
+| Repairs: review, assign shop, approve, complete | ✓ | ✓ | | |
+| Maintenance | ✓ | ✓ | read assigned | read |
+| Invoices & expenses | ✓ | ✓ | upload receipts for own repairs | ✓ |
+| Audit log | ✓ | | | |
+
+## Extension points for later phases (not built now)
+- `lib/services/invoices.ts` exposes `extractInvoice()` returning "not available"; Phase 2 AI extraction plugs in there.
+- `vendors.kind` already distinguishes repair shop / parts supplier for a future marketplace.
+- `profiles.preferred_language` stored now; translations later.
+- No billing tables; Stripe will attach to `organizations` in its own phase.

@@ -1,0 +1,51 @@
+# Security
+
+## Threat model (Phase 1)
+| Threat | Control |
+|---|---|
+| User of org A reads/edits org B's data | RLS on every table keyed by membership; composite FKs; cross-tenant tests in CI |
+| Driver sees other trucks or financials | RLS limits drivers to `app.driver_vehicle_ids()` and own records; server guards; role-aware nav |
+| Direct object access to files | Private buckets; storage policies check org from path prefix; downloads only via signed URLs (5 min) issued after an RLS-checked lookup |
+| Malicious upload | Server issues upload URL only for allowed MIME (PDF, JPEG, PNG, WebP) and size (≤15 MB); after upload, magic bytes verified server-side and mismatches deleted; files never served inline from our domain |
+| Leaked service-role key | Only `lib/supabase/admin.ts` (imports `server-only`); never `NEXT_PUBLIC_`; build check fails if the key name appears in client bundles |
+| Invitation token theft/replay | 32-byte random token, only SHA-256 stored, single use, 7-day expiry, email must match the accepting account |
+| Brute force / spam | Supabase Auth rate limits; `app.rate_limit` on demo/contact forms, invites, uploads; honeypot field on public forms |
+| Injection / bad input | Zod on every action/route; parameterized queries via supabase-js; no raw SQL string building |
+| XSS | React escaping; no `dangerouslySetInnerHTML` on user data; strict CSP headers in `next.config` |
+| CSRF | Server Actions' built-in origin check; route handlers verify `Origin` |
+| Privilege escalation | Role changes owner-only, enforced in RLS; an org must keep ≥1 owner (trigger) |
+| Repudiation | `audit_logs` written for every create/update/archive/approve/role change, insert-only (no update/delete policy) |
+
+## Headers
+`Content-Security-Policy` (self + Supabase URL), `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera allowed for self only, for photo capture).
+
+## Secrets
+`.env.example` lists: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (safe in browser; RLS protects data), `SUPABASE_SERVICE_ROLE_KEY` (server only), `NEXT_PUBLIC_SITE_URL`. Real values live in `.env.local` (gitignored) and Vercel project env vars.
+
+## Testing
+- `tests/db/tenant-isolation.test.ts`: two orgs, every role; asserts select/insert/update on each table across orgs returns nothing or errors.
+- Storage: user of org A cannot create a signed URL for org B's path.
+- HTTP: unauthenticated and wrong-role requests to each dashboard route and API return redirect/403.
+
+## Backup and recovery
+- Supabase Pro plan includes daily backups; Point-in-Time Recovery is a paid add-on. The free plan has **no** downloadable backups — before real customer data, choose a paid plan (needs your approval) or schedule `pg_dump` exports.
+- Storage files are not in database backups; document a periodic bucket export.
+- Full runbook (restore steps, RPO/RTO targets) goes in `docs/DEPLOYMENT.md` in Milestone 5.
+
+## Implemented in Milestone 1
+- RLS on all 7 foundation tables; `demo_requests` and `rate_limits` have no policies (server-only).
+- Audit trigger on organizations, memberships and invitations; `audit_logs` is insert-only via trigger.
+- Last-owner protection trigger; invitations can never grant `owner`.
+- Password policy: 10+ characters, letters and digits (Supabase config + Zod).
+- Email verification required before sign-in; password change requires a recent login.
+- Rate limits: login 20/10 min per IP and 8/10 min per email; register 5/h; resend and reset 5/h; lead forms 5/10 min per IP.
+- Generic login error (no account enumeration); `safeNext()` blocks open redirects; sign-out is POST only.
+- Headers: CSP, HSTS, nosniff, `X-Frame-Options: DENY`, Referrer-Policy, Permissions-Policy; `X-Powered-By` removed.
+- Tests: `tests/db/tenant-isolation.test.ts` (23 cases) and e2e auth tests.
+
+## Known Phase 1 limits
+- CSP allows inline scripts (`'unsafe-inline'`) because Next's bootstrap needs it without per-request nonces.
+- Local `email_sent` rate limit is raised to 100/h for testing; set production limits in the Supabase dashboard.
+- No MFA (Supabase supports TOTP; recommended for owners in Phase 2).
+- No malware scanning of uploads (type/size/magic-byte checks only).
+- Privacy Policy and Terms are drafts requiring legal review.
