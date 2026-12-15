@@ -3,7 +3,12 @@
 Code: https://github.com/abdirahmansheikh413/novmack-usa (public). Vercel builds `main`.
 
 ## 1. Hosted Supabase project
-1. Create a project (region `us-east-1`). Apply `supabase/migrations/*` in filename order.
+Project `novmack-usa`, ref `jvvugughqxdojtvqbwgj`, region `us-east-1`, URL `https://jvvugughqxdojtvqbwgj.supabase.co`.
+
+1. ✅ Created 2026-12-14; migrations `foundation` and `fleet` applied (via the Supabase connector, so the hosted
+   migration history uses its own timestamps, not the local filenames; apply future migrations the same way or
+   repair the history before using `supabase db push`). Security advisor findings reviewed: all intentional
+   (server-only tables without policies; invitation/onboarding RPCs that check the caller themselves).
 2. **Authentication → URL configuration**
    - Site URL: your Vercel production URL, e.g. `https://novmack-usa.vercel.app`
    - Redirect URLs: `https://novmack-usa.vercel.app/**` and `https://*-abdirahmansheikh413s-projects.vercel.app/**` (preview deployments, adjust to your Vercel team slug)
