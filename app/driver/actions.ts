@@ -36,6 +36,22 @@ export async function reportRepair(_prev: ReportState, fd: FormData): Promise<Re
   return { ok: true, repairId: data };
 }
 
+/**
+ * For reports sent from the phone's outbox: if a send dropped after the server saved the report,
+ * the retry finds it here instead of filing it twice. Only the caller's own reports are searched.
+ */
+export async function findMyReport(input: { vehicleId: string; title: string; since: string }): Promise<string | null> {
+  await requireMembership();
+  const parsed = z.object({ vehicleId: z.uuid(), title: z.string().trim().min(1).max(120), since: z.iso.datetime() }).safeParse(input);
+  if (!parsed.success) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("my_repair_requests");
+  // Allow a little clock difference between the phone and the server.
+  const since = new Date(parsed.data.since).getTime() - 5 * 60_000;
+  const hit = (data ?? []).find((r) => r.vehicle_id === parsed.data.vehicleId && r.title.trim() === parsed.data.title && new Date(r.created_at).getTime() >= since);
+  return hit?.id ?? null;
+}
+
 export async function withdrawRepair(repairId: string): Promise<{ error?: string }> {
   await requireMembership();
   const supabase = await createClient();

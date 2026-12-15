@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Construction, Pencil } from "lucide-react";
+import { ArrowLeft, Pencil } from "lucide-react";
 import { requireCapability } from "@/lib/auth/guards";
 import { can } from "@/lib/auth/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -18,6 +18,8 @@ import { VehicleMaintenance } from "@/components/maintenance/vehicle-maintenance
 import { RepairStatusBadge } from "@/components/repairs/repair-status-badge";
 import { formatCents } from "@/lib/money";
 import { PRIORITY_LABELS, repairNumber } from "@/lib/repairs";
+import { CATEGORY_LABELS as EXPENSE_LABELS, shortDate } from "@/lib/invoices";
+import { InvoiceStatusBadge } from "@/components/invoices/invoice-status-badge";
 
 export const metadata: Metadata = { title: "Vehicle" };
 
@@ -28,7 +30,7 @@ const TABS = [
   { id: "drivers", label: "Drivers" },
   { id: "repairs", label: "Repairs" },
   { id: "maintenance", label: "Maintenance" },
-  { id: "invoices", label: "Invoices", milestone: 4 },
+  { id: "invoices", label: "Invoices" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 
@@ -171,16 +173,7 @@ export default async function VehiclePage({ params, searchParams }: { params: Pr
         <VehicleMaintenance vehicleId={id} organizationId={membership.organizationId} odometer={v.odometer_miles} canWrite={can(membership.role, "maintenance.write") && !archived} />
       ) : null}
 
-      {TABS.map((t) =>
-        "milestone" in t && tab === t.id ? (
-          <section key={t.id} aria-label={t.label} className="grid place-items-center rounded-2xl border border-dashed bg-card px-6 py-14 text-center">
-            <h2 className="text-xl font-bold">{t.label} for this vehicle</h2>
-            <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1.5 text-sm font-medium">
-              <Construction className="size-4" aria-hidden /> Arriving in Milestone {t.milestone}
-            </p>
-          </section>
-        ) : null,
-      )}
+      {tab === "invoices" ? <InvoicesTab vehicleId={id} canRead={can(membership.role, "invoices.read")} canWrite={can(membership.role, "invoices.write") && !archived} /> : null}
     </div>
   );
 }
@@ -308,6 +301,65 @@ async function RepairsTab({ vehicleId, canReport }: { vehicleId: string; canRepo
         </ul>
       ) : (
         <p className="rounded-2xl border border-dashed bg-card px-6 py-10 text-center text-muted-foreground">No repairs for this vehicle.</p>
+      )}
+    </section>
+  );
+}
+
+async function InvoicesTab({ vehicleId, canRead, canWrite }: { vehicleId: string; canRead: boolean; canWrite: boolean }) {
+  if (!canRead) return <p className="rounded-2xl border border-dashed bg-card px-6 py-10 text-center text-muted-foreground">Invoices are visible to owners, managers and accountants.</p>;
+  const supabase = await createClient();
+  const { data: invoices } = await supabase
+    .from("invoices")
+    .select("id, kind, category, vendor_name, invoice_number, invoice_date, total_cents, status, needs_review")
+    .eq("vehicle_id", vehicleId)
+    .order("invoice_date", { ascending: false })
+    .limit(200);
+  const counted = (invoices ?? []).filter((i) => i.status !== "void");
+  const total = counted.reduce((t, i) => t + (i.total_cents ?? 0), 0);
+  const unpaid = counted.filter((i) => i.status === "unpaid").reduce((t, i) => t + (i.total_cents ?? 0), 0);
+  return (
+    <section aria-label="Invoices" className="grid gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-muted-foreground">
+          {counted.length} {counted.length === 1 ? "invoice" : "invoices"} · {formatCents(total)} in total
+          {unpaid ? ` · ${formatCents(unpaid)} unpaid` : ""} ·{" "}
+          <Link href={`/expenses?vehicle=${vehicleId}`} className="text-primary underline-offset-4 hover:underline">
+            See expenses
+          </Link>
+        </p>
+        {canWrite ? (
+          <Link href={`/invoices/new?vehicle=${vehicleId}`} className={buttonVariants({ size: "lg", className: "h-11" })}>
+            Add invoice
+          </Link>
+        ) : null}
+      </div>
+      {invoices?.length ? (
+        <ul className="divide-y rounded-2xl border bg-card">
+          {invoices.map((i) => (
+            <li key={i.id}>
+              <Link href={`/invoices/${i.id}`} className="flex flex-wrap items-center justify-between gap-2 px-6 py-3 hover:bg-muted/40">
+                <span className="min-w-0">
+                  <span className="block truncate font-semibold">
+                    {i.vendor_name}
+                    {i.invoice_number ? <span className="font-normal text-muted-foreground"> #{i.invoice_number}</span> : null}
+                  </span>
+                  <span className="block text-sm text-muted-foreground">
+                    {shortDate(i.invoice_date)} · {EXPENSE_LABELS[i.category]}
+                    {i.kind === "receipt" ? " · driver receipt" : ""}
+                    {i.needs_review ? " · needs review" : ""}
+                  </span>
+                </span>
+                <span className="flex items-center gap-3">
+                  <span className="font-semibold tabular-nums">{formatCents(i.total_cents)}</span>
+                  <InvoiceStatusBadge status={i.status} />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="rounded-2xl border border-dashed bg-card px-6 py-10 text-center text-muted-foreground">No invoices for this vehicle yet.</p>
       )}
     </section>
   );

@@ -10,6 +10,12 @@ import { describe } from "@/lib/activity";
 import { OPEN_STATUSES, type RepairStatus } from "@/lib/repairs";
 import { describeDue, DUE_LABELS, DUE_TONE, dueState, scheduleName, todayISO } from "@/lib/maintenance";
 import { RepairStatusBadge } from "@/components/repairs/repair-status-badge";
+import { MonthlyChart } from "@/components/expenses/monthly-chart";
+import { RangeFilter } from "@/components/expenses/range-filter";
+import { loadRollup } from "@/lib/services/invoices";
+import { byMonth, monthsBetween, percent, resolveRange, summarize } from "@/lib/expenses";
+import { formatCents } from "@/lib/money";
+import { shortDate } from "@/lib/invoices";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Overview" };
@@ -36,7 +42,7 @@ function requestTime() {
   return Date.now();
 }
 
-export default async function OverviewPage() {
+export default async function OverviewPage({ searchParams }: { searchParams: Promise<{ range?: string; from?: string; to?: string; vehicle?: string }> }) {
   const { user, membership } = await requireMembership();
   if (membership.role === "driver") redirect("/driver");
   const org = membership.organizationId;
@@ -44,6 +50,11 @@ export default async function OverviewPage() {
   const seeTeam = can(membership.role, "drivers.manage");
 
   const seeRepairs = can(membership.role, "repairs.manage");
+  const seeSpend = can(membership.role, "expenses.read");
+  const sp = await searchParams;
+  const range = resolveRange(sp, todayISO(), "6m");
+  const spendVehicle = /^[0-9a-f-]{36}$/.test(sp.vehicle ?? "") ? sp.vehicle : undefined;
+  const spendRows = seeSpend ? await loadRollup(supabase, org, range.from, range.to, spendVehicle) : [];
   const [{ data: vehicles }, { data: drivers }, { count: members }, { data: activity }, { data: openRepairs }, { data: schedules }] = await Promise.all([
     supabase.from("vehicles").select("id, unit_number, status, category, odometer_miles, driver_assignments(ends_at)").eq("organization_id", org).is("archived_at", null),
     seeTeam ? supabase.from("drivers").select("id, full_name, user_id").eq("organization_id", org).is("archived_at", null) : Promise.resolve({ data: [] as { id: string; full_name: string; user_id: string | null }[] }),
@@ -95,9 +106,19 @@ export default async function OverviewPage() {
   ];
   const setupDone = steps.every((s) => s.done);
 
-  const tiles = [
+  const spend = summarize(spendRows);
+  const repairSpend = summarize(spendRows.filter((r) => r.category === "repair")).total;
+  const maintenanceSpend = summarize(spendRows.filter((r) => r.category === "maintenance" || r.category === "tires")).total;
+  const spendMonths = monthsBetween(range.from, range.to);
+  const trend = byMonth(spendRows, spendMonths);
+  const trendCategories = (["repair", "maintenance", "tires"] as const).filter((c) => trend.some((m) => m[c] > 0));
+  // This chart shows only repair-related categories, so its tooltip total must add up just those.
+  const trendShown = trend.map((m) => ({ ...m, total: trendCategories.reduce((sum, c) => sum + m[c], 0) }));
+  const spendQuery = new URLSearchParams({ range: range.key, from: range.from, to: range.to, ...(spendVehicle ? { vehicle: spendVehicle } : {}) }).toString();
+
+  const tiles: { label: string; value: number | string; href?: string; hint?: string; note?: string }[] = [
     { label: "Vehicles", value: v.length, href: "/fleet" },
-    { label: "Active", value: byStatus.active, href: "/fleet?status=active" },
+    { label: "Active", value: byStatus.active, href: "/fleet?status=active", note: v.length ? `${percent(byStatus.active, v.length)}% fleet availability` : undefined },
     seeRepairs ? { label: "Open repairs", value: openRepairs?.length ?? 0, href: "/repairs" } : { label: "Need attention", value: needsAttention, hint: "Under repair, maintenance due or out of service" },
     { label: "Maintenance overdue", value: overdue, href: "/maintenance" },
   ];
@@ -126,9 +147,59 @@ export default async function OverviewPage() {
                 t.value
               )}
             </dd>
+            {t.note ? <dd className="text-sm text-muted-foreground">{t.note}</dd> : null}
           </div>
         ))}
       </dl>
+
+      {seeSpend ? (
+        <section aria-labelledby="spend-h" className="grid gap-4">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <h2 id="spend-h" className="text-xl font-bold">
+              Spending
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              {shortDate(range.from)} to {shortDate(range.to)}
+              {spendVehicle ? ` · Unit ${unitById.get(spendVehicle) ?? ""}` : " · all vehicles"} · from Invoice Cloud
+            </p>
+          </div>
+          <RangeFilter action="/overview" range={range} vehicle={spendVehicle} vehicles={v.map((x) => ({ id: x.id, unit_number: x.unit_number })).sort((a, b) => a.unit_number.localeCompare(b.unit_number))} resetHref="/overview" />
+          <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {[
+              { label: "Total spend", value: spend.total, href: `/expenses?${spendQuery}` },
+              { label: "Repairs", value: repairSpend, href: `/invoices?category=repair&from=${range.from}&to=${range.to}${spendVehicle ? `&vehicle=${spendVehicle}` : ""}` },
+              { label: "Maintenance & tires", value: maintenanceSpend, href: `/expenses?${spendQuery}` },
+              { label: "Outstanding invoices", value: spend.outstanding, href: `/invoices?status=unpaid&from=${range.from}&to=${range.to}${spendVehicle ? `&vehicle=${spendVehicle}` : ""}` },
+            ].map((t) => (
+              <div key={t.label} className="rounded-xl border bg-card p-5">
+                <dt className="text-sm text-muted-foreground">{t.label}</dt>
+                <dd className="mt-1 font-heading text-2xl font-extrabold tabular-nums [font-stretch:112%]">
+                  <Link href={t.href} className="hover:text-primary">
+                    {formatCents(t.value)}
+                  </Link>
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <div className="rounded-2xl border bg-card p-6">
+            <h3 className="text-lg font-bold">Repair and maintenance spend by month</h3>
+            {trendCategories.length ? (
+              <>
+                <p className="mb-4 text-sm text-muted-foreground">
+                  Hover or tap a month for exact amounts. Full breakdown and a table view on{" "}
+                  <Link href={`/expenses?${spendQuery}`} className="text-primary underline underline-offset-4">
+                    Expenses
+                  </Link>
+                  .
+                </p>
+                <MonthlyChart data={trendShown} categories={[...trendCategories]} label={`Repair and maintenance spending by month, ${range.label.toLowerCase()}. Exact figures are on the Expenses page.`} />
+              </>
+            ) : (
+              <p className="mt-2 text-muted-foreground">No repair or maintenance invoices in this period yet.</p>
+            )}
+          </div>
+        </section>
+      ) : null}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section aria-labelledby="by-status" className="rounded-2xl border bg-card p-6">
@@ -167,7 +238,13 @@ export default async function OverviewPage() {
                 {feed.map((a) => (
                   <li key={a.id} className="flex items-baseline justify-between gap-3 text-sm">
                     <span>
-                      <span className="font-medium">{a.actor_id ? actorName.get(a.actor_id) ?? "Someone" : "System"}</span> {a.text!.charAt(0).toLowerCase() + a.text!.slice(1)}
+                      {a.actor_id ? (
+                        <>
+                          <span className="font-medium">{actorName.get(a.actor_id) ?? "Someone"}</span> {a.text!.charAt(0).toLowerCase() + a.text!.slice(1)}
+                        </>
+                      ) : (
+                        a.text
+                      )}
                     </span>
                     <time dateTime={a.at} className="shrink-0 text-muted-foreground">
                       {timeAgo(a.at, now)}
@@ -259,7 +336,6 @@ export default async function OverviewPage() {
         </section>
       ) : null}
 
-      <p className="text-sm text-muted-foreground">Spending figures join this dashboard with invoices and expenses in Milestone 4.</p>
     </div>
   );
 }

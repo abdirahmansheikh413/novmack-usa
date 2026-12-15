@@ -62,10 +62,26 @@
 - Composite foreign keys keep a repair's vehicle, shop and photos inside one organization.
 - Tests: `tests/db/repairs.test.ts` (35 cases), `tests/unit/repairs.test.ts`, `tests/e2e/repairs.spec.ts`.
 
+## Implemented in Milestone 4
+- RLS on invoices and invoice_line_items: owners, managers and accountants only. Drivers never read invoices; they file receipts through `submit_receipt` (checks role, vehicle assignment, that the photo is theirs and unused, amount 1¢–$100,000, date within a year) and see only their own via `my_receipts`.
+- No deletes on invoices: mistakes are voided with a reason, and a void invoice is locked. Line items can't be changed on a void invoice.
+- Duplicate protection is in the database (unique indexes on file SHA-256 and on vendor + invoice number), so it holds even if the form is bypassed. The server recomputes the file hash; the browser's hash is only used for an early warning.
+- A trigger keeps the creator, submitter, kind and attached file immutable, records who reviewed a receipt, and checks a linked repair/maintenance record is for the same vehicle.
+- Uploads: PDF/JPEG/PNG/WebP, magic bytes checked, 15 MB, rate limited (60/h per user for invoices, 30/h for receipts). Files that fail any check, or whose invoice fails to save, are removed.
+- CSV exports require the right role (404 otherwise) and neutralise spreadsheet formulas (`=`, `+`, `-`, `@` prefixes).
+- Demo seed is local only, uses reserved `.test` addresses, and skips any database that already has organizations.
+- Tests: `tests/db/invoices.test.ts` (20 cases), `tests/unit/invoices.test.ts` (23), `tests/e2e/invoices.spec.ts`.
+
+## Phone app (installable web app)
+- The service worker keeps only the three driver pages and the build files; office pages, API responses and documents are never stored. Saved pages are refreshed from the network whenever possible and deleted on sign-out (the app tells the service worker, and the sign-out response sends `Clear-Site-Data: "cache"`). A sign-out cancels any refresh already in progress.
+- Unsent reports and receipts (text and photos) live in the phone's IndexedDB, tagged with the user who made them. They are only listed or sent while that same user is signed in, and they go through the same server actions, validation, role checks and row-level security as online sends.
+- Retries can't create duplicates: report sends remember progress and look for an already-saved report before trying again; a receipt photo already on file is refused by the server and treated as sent.
+- Limit: on a shared phone, anyone who opens the browser profile can see the last signed-in driver's saved truck page while offline until that driver signs out. Drivers should sign out on shared phones.
+
 ## Known Phase 1 limits
 - CSP allows inline scripts (`'unsafe-inline'`) because Next's bootstrap needs it without per-request nonces.
 - Local `email_sent` rate limit is raised to 100/h for testing; set production limits in the Supabase dashboard.
-- No MFA (Supabase supports TOTP; recommended for owners in Phase 2).
+- No MFA yet. Supabase supports TOTP; recommended as required for owners and accountants (see Milestone 4 report).
 - No malware scanning of uploads (type/size/magic-byte checks only).
 - Invitation links are shown once for the inviter to send; there is no email delivery until an email provider is chosen.
 - An "Unsafe to drive" report doesn't alert anyone; the form tells the driver to phone their manager. Push/SMS alerts need a provider (later phase).

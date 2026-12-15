@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { FileText, Truck, Wrench } from "lucide-react";
+import { FileText, Receipt, Truck, Wrench } from "lucide-react";
 import { requireMembership } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
 import { CATEGORY_LABELS, DOCUMENT_KIND_LABELS, miles } from "@/lib/fleet";
@@ -9,25 +9,31 @@ import { DRIVER_STATUS_COPY, repairNumber } from "@/lib/repairs";
 import { dueState, describeDue, DUE_LABELS, DUE_TONE, scheduleName, todayISO, type MaintenanceCategory } from "@/lib/maintenance";
 import { RepairStatusBadge } from "@/components/repairs/repair-status-badge";
 import { cn } from "@/lib/utils";
+import { CATEGORY_LABELS as EXPENSE_LABELS, shortDate } from "@/lib/invoices";
+import { formatCents } from "@/lib/money";
 import { MileageForm } from "@/components/fleet/vehicle-controls";
 import { StatusBadge } from "@/components/fleet/status-badge";
 import { logMileage } from "@/app/(dashboard)/fleet/actions";
+import { OutboxList } from "@/components/pwa/outbox";
+import { InstallPrompt } from "@/components/pwa/install-prompt";
 
 export const metadata: Metadata = { title: "My truck" };
 
-export default async function DriverHome() {
+export default async function DriverHome({ searchParams }: { searchParams: Promise<{ receipt?: string }> }) {
   const { user, membership } = await requireMembership();
   if (membership.role !== "driver") redirect("/overview");
 
   const supabase = await createClient();
   // RLS returns only vehicles currently assigned to this driver, and only files shared with them.
   const today = todayISO();
-  const [{ data: vehicles }, { data: docs }, { data: repairs }, { data: schedules }] = await Promise.all([
+  const [{ data: vehicles }, { data: docs }, { data: repairs }, { data: schedules }, { data: receipts }] = await Promise.all([
     supabase.from("vehicles").select("id, unit_number, make, model, year, category, status, license_plate, license_state, odometer_miles").is("archived_at", null).order("unit_number"),
     supabase.from("documents").select("id, vehicle_id, kind, file_name").eq("driver_visible", true).order("created_at", { ascending: false }),
     supabase.rpc("my_repair_requests"),
     supabase.from("maintenance_schedules").select("id, vehicle_id, category, custom_label, next_due_miles, next_due_on").is("archived_at", null),
+    supabase.rpc("my_receipts"),
   ]);
+  const { receipt } = await searchParams;
 
   return (
     <>
@@ -35,6 +41,13 @@ export default async function DriverHome() {
           <p className="text-sm text-muted-foreground">{membership.organizationName}</p>
           <h1 className="text-2xl font-extrabold">Hi{user.fullName ? `, ${user.fullName.split(" ")[0]}` : ""}</h1>
         </div>
+        {receipt === "sent" || receipt === "duplicate" ? (
+          <p role="status" className="rounded-xl bg-success/12 px-4 py-3 font-medium text-[oklch(0.42_0.12_155)] dark:text-success">
+            {receipt === "sent" ? "Receipt sent. The office will check it." : "That receipt photo was already sent, so it wasn't sent again."}
+          </p>
+        ) : null}
+        <OutboxList userId={user.id} />
+        <InstallPrompt />
 
         {vehicles?.length ? (
           vehicles.map((v) => {
@@ -69,6 +82,12 @@ export default async function DriverHome() {
                   className="flex min-h-14 items-center justify-center gap-2 rounded-xl bg-primary text-lg font-semibold text-primary-foreground hover:bg-primary/90"
                 >
                   <Wrench className="size-5" aria-hidden /> Report a problem
+                </Link>
+                <Link
+                  href={`/driver/receipt?vehicle=${v.id}`}
+                  className="-mt-2 flex min-h-12 items-center justify-center gap-2 rounded-xl border bg-background text-base font-semibold hover:bg-muted"
+                >
+                  <Receipt className="size-5" aria-hidden /> Send a receipt
                 </Link>
                 <DueList vehicleId={v.id} odometer={v.odometer_miles} schedules={schedules ?? []} today={today} />
                 {files.length ? (
@@ -119,6 +138,33 @@ export default async function DriverHome() {
             </ul>
           ) : (
             <p className="text-sm text-muted-foreground">Problems you report will show here with their progress.</p>
+          )}
+        </section>
+
+        <section aria-labelledby="receipts" className="grid gap-3">
+          <h2 id="receipts" className="text-lg font-bold">
+            My receipts
+          </h2>
+          {receipts?.length ? (
+            <ul className="grid gap-2">
+              {receipts.slice(0, 10).map((r) => (
+                <li key={r.id} className="flex items-center justify-between gap-3 rounded-xl border bg-card p-4">
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold">{r.vendor_name}</span>
+                    <span className="block text-sm text-muted-foreground">
+                      {shortDate(r.invoice_date)} · {EXPENSE_LABELS[r.category]}
+                      {r.unit_number ? ` · Unit ${r.unit_number}` : ""}
+                    </span>
+                  </span>
+                  <span className="text-right">
+                    <span className="block font-bold tabular-nums">{formatCents(r.total_cents)}</span>
+                    <span className="block text-xs text-muted-foreground">{r.status === "void" ? "Not accepted" : r.needs_review ? "Waiting for office" : "Checked"}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">Receipts you send will show here.</p>
           )}
         </section>
     </>

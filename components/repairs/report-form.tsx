@@ -1,52 +1,74 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle } from "lucide-react";
-import { reportRepair, type ReportState } from "@/app/driver/actions";
+import { AlertTriangle, Loader2 } from "lucide-react";
 import { DRIVER_PRIORITY_OPTIONS } from "@/lib/repairs";
+import { reportRepairSchema } from "@/lib/validation/repairs";
+import { formToObject, invalid, type FormState } from "@/lib/forms";
+import { sendItem } from "@/lib/driver-send";
+import { newItem, outboxAvailable, putOutbox } from "@/lib/outbox";
 import { Field, FormMessage, SelectField } from "@/components/forms/field";
-import { SubmitButton } from "@/components/forms/submit-button";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { PhotoPicker } from "./photo-picker";
-import { uploadRepairPhotos } from "./upload-photos";
 
 export function ReportForm({
   vehicles,
   defaultVehicleId,
   doneHref,
+  outboxUserId,
 }: {
   vehicles: { id: string; label: string }[];
   defaultVehicleId?: string;
   /** Where to go after sending; `{id}` is replaced with the new repair's id. */
   doneHref: string;
+  /** Drivers: with no signal, the report is saved on the phone and sent later. */
+  outboxUserId?: string;
 }) {
   const router = useRouter();
-  const [state, action] = useActionState<ReportState, FormData>(reportRepair, { ok: false });
+  const formRef = useRef<HTMLFormElement>(null);
+  const [state, setState] = useState<FormState>({ ok: false });
   const [photos, setPhotos] = useState<File[]>([]);
-  const [priority, setPriority] = useState(state.values?.priority ?? "normal");
-  const [uploading, setUploading] = useState(false);
-  const handled = useRef<string | null>(null);
+  const [priority, setPriority] = useState("normal");
+  const [busy, setBusy] = useState<string | null>(null);
   const e = state.fieldErrors ?? {};
   const v = state.values ?? {};
 
-  // After the report is saved, upload the photos, then open the new report.
-  useEffect(() => {
-    if (!state.ok || !state.repairId || handled.current === state.repairId) return;
-    handled.current = state.repairId;
-    const id = state.repairId;
-    (async () => {
-      setUploading(true);
-      const failed = photos.length ? await uploadRepairPhotos(id, photos) : [];
-      const query = failed.length ? `?photos_failed=${failed.length}` : "?sent=1";
-      router.push(doneHref.replace("{id}", id) + query);
-    })();
-  }, [state, photos, router, doneHref]);
-
-  const busy = uploading || (state.ok && Boolean(state.repairId));
+  async function submit(ev: React.FormEvent<HTMLFormElement>) {
+    ev.preventDefault();
+    if (busy) return;
+    const fields = formToObject(new FormData(formRef.current!));
+    // Checked here too, so a report made with no signal is complete before it's saved.
+    const parsed = reportRepairSchema.safeParse(fields);
+    if (!parsed.success) return setState(invalid(parsed.error, fields));
+    setState({ ok: false });
+    setBusy("Sending…");
+    const canQueue = Boolean(outboxUserId) && outboxAvailable();
+    const item = newItem(outboxUserId ?? "", "report", fields, photos.map((f) => ({ name: f.name, type: f.type, blob: f })));
+    item.attempts = 1;
+    item.lastTriedAt = new Date().toISOString();
+    try {
+      const res = await sendItem(item, setBusy);
+      if (res.result === "sent") {
+        const query = res.photosFailed ? `?photos_failed=${res.photosFailed}` : "?sent=1";
+        return router.push(doneHref.replace("{id}", res.repairId!) + query);
+      }
+      if (res.result === "rejected") return setState({ ...res.state, values: fields });
+      if (!canQueue) return setState({ ok: false, message: "No connection. Try again when you have signal.", values: fields });
+      await putOutbox(item);
+      // A full page load: with no signal the phone serves its saved copy of the home screen.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load is needed offline (see above)
+      window.location.assign("/driver?saved=report");
+    } catch {
+      setState({ ok: false, message: "Something went wrong. Please try again.", values: fields });
+    } finally {
+      setBusy(null);
+    }
+  }
 
   return (
-    <form action={action} className="grid gap-5" noValidate>
+    <form ref={formRef} onSubmit={submit} className="grid gap-5" noValidate>
       {vehicles.length > 1 ? (
         <SelectField
           name="vehicleId"
@@ -93,11 +115,12 @@ export function ReportForm({
           If the truck is unsafe, it must not be driven. Call your fleet manager now: this report doesn&apos;t send a phone alert.
         </p>
       ) : null}
-      <PhotoPicker files={photos} onChange={setPhotos} disabled={busy} />
-      <FormMessage state={state.ok ? { ok: true } : state} />
-      <SubmitButton pendingText="Sending…" className="w-full">
-        {busy ? (uploading ? `Uploading ${photos.length === 1 ? "photo" : "photos"}…` : "Sent") : "Send report"}
-      </SubmitButton>
+      <PhotoPicker files={photos} onChange={setPhotos} disabled={Boolean(busy)} />
+      <FormMessage state={state} />
+      <Button type="submit" size="lg" disabled={Boolean(busy)} aria-disabled={Boolean(busy)} className="h-11 w-full px-5 text-base">
+        {busy ? <Loader2 className="animate-spin" aria-hidden /> : null}
+        {busy ?? "Send report"}
+      </Button>
     </form>
   );
 }
