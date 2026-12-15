@@ -79,9 +79,9 @@ test("owner registers, verifies email, creates an organization, signs out and ba
   await page.goto("/onboarding");
   await expect(page).toHaveURL(/\/overview/);
 
-  // Unbuilt sections are clearly labelled
+  // A new organization starts with an empty Invoice Cloud that says what to do next
   await page.goto("/invoices");
-  await expect(page.getByText("Arriving in Milestone 4")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "No invoices yet" })).toBeVisible();
 
   // Profile update persists
   await page.goto("/settings");

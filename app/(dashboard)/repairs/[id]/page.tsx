@@ -8,6 +8,8 @@ import { signedUrls } from "@/lib/services/documents";
 import { formatCents } from "@/lib/money";
 import { PRIORITY_LABELS, PRIORITY_TONE, REPAIR_STATUS_LABELS, REPAIR_STATUSES, repairNumber, type RepairStatus } from "@/lib/repairs";
 import { RepairStatusBadge } from "@/components/repairs/repair-status-badge";
+import { InvoiceStatusBadge } from "@/components/invoices/invoice-status-badge";
+import { can } from "@/lib/auth/permissions";
 import { AddPhotos, ApprovalForm, CommentForm, DetailsForm, StepButtons } from "@/components/repairs/workflow-controls";
 import { cn } from "@/lib/utils";
 import { addComment, cancelRepair, decideRepair, moveRepair, updateRepairDetails } from "../actions";
@@ -54,16 +56,19 @@ export default async function RepairPage({ params }: { params: Promise<{ id: str
     .maybeSingle();
   if (!r) notFound();
 
-  const [{ data: activity }, { data: photos }, { data: vendors }] = await Promise.all([
+  const [{ data: activity }, { data: photos }, { data: vendors }, { data: invoices }] = await Promise.all([
     supabase.from("repair_activity").select("id, event, from_status, to_status, data, at, actor_id").eq("repair_request_id", id).order("at").order("id"),
     supabase.from("documents").select("id, path, file_name").eq("repair_request_id", id).is("archived_at", null).order("created_at"),
     supabase.from("vendors").select("id, name").eq("organization_id", membership.organizationId).is("archived_at", null).order("name"),
+    supabase.from("invoices").select("id, vendor_name, invoice_number, invoice_date, total_cents, status").eq("repair_request_id", id).order("invoice_date"),
   ]);
+  const invoiced = (invoices ?? []).filter((i) => i.status !== "void").reduce((t, i) => t + (i.total_cents ?? 0), 0);
   const actorIds = [...new Set((activity ?? []).map((a) => a.actor_id).filter(Boolean))] as string[];
   const { data: actors } = actorIds.length ? await supabase.from("profiles").select("id, full_name").in("id", actorIds) : { data: [] };
   const name = new Map((actors ?? []).map((a) => [a.id, a.full_name ?? "Someone"]));
   const urls = await signedUrls((photos ?? []).map((p) => p.path));
   const closed = r.status === "completed" || r.status === "cancelled";
+  const canInvoice = can(membership.role, "invoices.write");
   const pathIndex = REPAIR_STATUSES.indexOf(r.status);
 
   return (
@@ -250,6 +255,39 @@ export default async function RepairPage({ params }: { params: Promise<{ id: str
               closed={closed}
               defaults={{ vendorId: r.vendor_id ?? "", estimated: r.estimated_cost_cents, actual: r.actual_cost_cents, priority: r.priority }}
             />
+          </section>
+          <section aria-labelledby="repair-invoices" className="rounded-2xl border bg-card p-6">
+            <h2 id="repair-invoices" className="text-lg font-bold">
+              Invoices
+            </h2>
+            {invoices?.length ? (
+              <>
+                <ul className="mt-3 grid gap-2">
+                  {invoices.map((i) => (
+                    <li key={i.id}>
+                      <Link href={`/invoices/${i.id}`} className="flex items-center justify-between gap-3 text-sm hover:underline">
+                        <span className="min-w-0 truncate">
+                          {i.vendor_name}
+                          {i.invoice_number ? ` #${i.invoice_number}` : ""}
+                        </span>
+                        <span className="flex shrink-0 items-center gap-2">
+                          <span className="tabular-nums">{formatCents(i.total_cents)}</span>
+                          <InvoiceStatusBadge status={i.status} />
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-3 text-sm text-muted-foreground">Invoiced: {formatCents(invoiced)} (void invoices excluded)</p>
+              </>
+            ) : (
+              <p className="mt-2 text-sm text-muted-foreground">No invoice linked yet.</p>
+            )}
+            {canInvoice ? (
+              <Link href={`/invoices/new?repair=${r.id}`} className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">
+                Add the invoice for this repair
+              </Link>
+            ) : null}
           </section>
         </aside>
       </div>

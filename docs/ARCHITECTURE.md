@@ -81,6 +81,18 @@ TypeScript: **5.x** (decided in M1). `create-next-app` 16.5 pins `typescript ^5`
 | **Receipts moved to Milestone 4** | Receipts belong with Invoice Cloud (duplicate detection, paid/unpaid), not as loose repair photos. |
 | **Report form saves first, then uploads photos** | A weak phone signal can't lose the report itself; failed photos are reported and can be retried from the repair page. |
 
+## Decisions made during Milestone 4
+
+| Decision | Why |
+|---|---|
+| **Spending is counted from invoices only**, not repair final cost or maintenance cost fields | Those fields describe the same money; adding all three would double count. Invoices are the record of what was billed. |
+| **Invoices and receipts share one table** (`kind`) | Same reporting, duplicate checks and paid/unpaid handling; receipts just start as "paid, needs review". |
+| **Totals are generated columns**; line items, when given, set labor/parts/other in `save_invoice` | The total can never disagree with its parts, and saving an invoice with its lines is one transaction. |
+| **Hard duplicate blocks vs soft warning** | Same file or same vendor + invoice number is certainly a duplicate (blocked in the database). Same vendor + date + total is only probably one, so the user confirms. |
+| **One roll-up function (`expense_rollup`) feeds every figure**, aggregated in `lib/expenses.ts` | The dashboard, Expenses page and CSV can't disagree, and the aggregation is unit tested. |
+| **Chart colours are fixed per category** (`--series-1..6`, checked for colour-blind separation in light and dark) with a table view | Colour follows the category, never its rank; the table covers anyone who can't use the chart. |
+| **Automatic reading of amounts is not built** | Marked as Phase 2 on the form; amounts are typed in. |
+
 ## Local environment (this Mac)
 
 Present: Node 24, npm 11, git, Docker, gh.

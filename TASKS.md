@@ -1,6 +1,6 @@
 # NovMack USA — Phase 1 tasks
 
-Status: **Milestone 3 complete — awaiting review before Milestone 4.**
+Status: **Milestone 4 complete — awaiting review before Milestone 5.**
 
 ## Milestone 0 — Planning
 - [x] Inspect directory and local toolchain
@@ -49,12 +49,17 @@ Status: **Milestone 3 complete — awaiting review before Milestone 4.**
 - [x] Vehicle profile Repairs + Maintenance tabs; dashboard open repairs + maintenance due
 
 ## Milestone 4 — Invoices and reporting
-- [ ] Migration: invoices, invoice_line_items
-- [ ] Invoice Cloud upload (PDF, JPEG, PNG, WebP; max 15 MB), SHA-256 duplicate detection + metadata match
-- [ ] Link to vehicle/repair, paid/unpaid, search/filter, download via signed URL, CSV export
-- [ ] Expense analytics (monthly, by vehicle, labor vs parts, paid vs outstanding, top vehicles) + CSV
-- [ ] Dashboard metrics all from DB; date + vehicle filters
-- [ ] Dev seed: 10 vehicles, 6 drivers, 5 repairs, 15 invoices, 8 maintenance records, 3 vendors
+- [x] Migration: invoices, invoice_line_items, `save_invoice`, `submit_receipt`, `my_receipts`, `expense_rollup`
+- [x] Invoice Cloud upload (PDF, JPEG, PNG, WebP; max 15 MB), SHA-256 duplicate detection + vendor/number block + vendor/date/total warning
+- [x] Link to vehicle/repair, paid/unpaid, void with reason, search/filter, download via signed URL, CSV export
+- [x] Line items (labor / parts / other) or summary amounts
+- [x] Driver receipt upload from a phone (moved from M3): photo, merchant, amount, category; office review queue
+- [x] Expense analytics (monthly by category, by vehicle, labor vs parts, paid vs outstanding, top vehicles, table view) + CSV
+- [x] Dashboard spending metrics from the DB; date + vehicle filters
+- [x] Vehicle Invoices tab; invoices section on repairs
+- [x] Dev seed: 10 vehicles, 6 drivers, 5 repairs, 15 invoices (13 + 2 receipts), 8 maintenance records, 3 vendors, 4 demo logins
+- [ ] Reading amounts from the file automatically (OCR): Phase 2
+- [ ] Apply the M4 migration to the hosted project (needs owner approval)
 
 ## Milestone 5 — Quality assurance
 - [ ] Auth, permission and cross-tenant tests (DB + HTTP + storage)

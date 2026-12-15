@@ -159,6 +159,100 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"invoice_line_items": {
+                  Row: {
+                    "amount_cents": number | null,"description": string,"id": string,"invoice_id": string,"kind": string,"organization_id": string,"position": number,"quantity": number,"unit_price_cents": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_cents"?: never,"description": string,"id"?: string,"invoice_id": string,"kind": string,"organization_id": string,"position": number,"quantity": number,"unit_price_cents": number
+                  }
+                  Update: {
+                    "amount_cents"?: never,"description"?: string,"id"?: string,"invoice_id"?: string,"kind"?: string,"organization_id"?: string,"position"?: number,"quantity"?: number,"unit_price_cents"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invoice_line_items_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invoice_line_items_organization_id_invoice_id_fkey"
+      columns: ["organization_id","invoice_id"]
+isOneToOne: false
+      referencedRelation: "invoices"
+      referencedColumns: ["organization_id","id"]
+    }
+                  ]
+                },"invoices": {
+                  Row: {
+                    "category": Database["public"]['Enums']["expense_category"],"created_at": string,"created_by": string,"document_id": string | null,"due_on": string | null,"file_sha256": string | null,"id": string,"invoice_date": string,"invoice_number": string | null,"kind": Database["public"]['Enums']["invoice_kind"],"labor_cents": number,"maintenance_record_id": string | null,"needs_review": boolean,"notes": string | null,"organization_id": string,"other_cents": number,"paid_on": string | null,"parts_cents": number,"repair_request_id": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"status": Database["public"]['Enums']["invoice_status"],"submitted_by": string | null,"tax_cents": number,"total_cents": number | null,"updated_at": string,"vehicle_id": string | null,"vendor_id": string | null,"vendor_name": string,"void_reason": string | null,"voided_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category": Database["public"]['Enums']["expense_category"],"created_at"?: string,"created_by": string,"document_id"?: string | null,"due_on"?: string | null,"file_sha256"?: string | null,"id"?: string,"invoice_date": string,"invoice_number"?: string | null,"kind"?: Database["public"]['Enums']["invoice_kind"],"labor_cents"?: number,"maintenance_record_id"?: string | null,"needs_review"?: boolean,"notes"?: string | null,"organization_id": string,"other_cents"?: number,"paid_on"?: string | null,"parts_cents"?: number,"repair_request_id"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["invoice_status"],"submitted_by"?: string | null,"tax_cents"?: number,"total_cents"?: never,"updated_at"?: string,"vehicle_id"?: string | null,"vendor_id"?: string | null,"vendor_name": string,"void_reason"?: string | null,"voided_at"?: string | null
+                  }
+                  Update: {
+                    "category"?: Database["public"]['Enums']["expense_category"],"created_at"?: string,"created_by"?: string,"document_id"?: string | null,"due_on"?: string | null,"file_sha256"?: string | null,"id"?: string,"invoice_date"?: string,"invoice_number"?: string | null,"kind"?: Database["public"]['Enums']["invoice_kind"],"labor_cents"?: number,"maintenance_record_id"?: string | null,"needs_review"?: boolean,"notes"?: string | null,"organization_id"?: string,"other_cents"?: number,"paid_on"?: string | null,"parts_cents"?: number,"repair_request_id"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["invoice_status"],"submitted_by"?: string | null,"tax_cents"?: number,"total_cents"?: never,"updated_at"?: string,"vehicle_id"?: string | null,"vendor_id"?: string | null,"vendor_name"?: string,"void_reason"?: string | null,"voided_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invoices_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invoices_organization_id_document_id_fkey"
+      columns: ["organization_id","document_id"]
+isOneToOne: false
+      referencedRelation: "documents"
+      referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "invoices_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invoices_organization_id_maintenance_record_id_fkey"
+      columns: ["organization_id","maintenance_record_id"]
+isOneToOne: false
+      referencedRelation: "maintenance_records"
+      referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "invoices_organization_id_repair_request_id_fkey"
+      columns: ["organization_id","repair_request_id"]
+isOneToOne: false
+      referencedRelation: "repair_requests"
+      referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "invoices_organization_id_vehicle_id_fkey"
+      columns: ["organization_id","vehicle_id"]
+isOneToOne: false
+      referencedRelation: "vehicles"
+      referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "invoices_organization_id_vendor_id_fkey"
+      columns: ["organization_id","vendor_id"]
+isOneToOne: false
+      referencedRelation: "vendors"
+      referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "invoices_reviewed_by_fkey"
+      columns: ["reviewed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invoices_submitted_by_fkey"
+      columns: ["submitted_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"maintenance_records": {
                   Row: {
                     "category": Database["public"]['Enums']["maintenance_category"],"cost_cents": number | null,"created_at": string,"custom_label": string | null,"id": string,"notes": string | null,"odometer_miles": number | null,"organization_id": string,"performed_on": string,"recorded_by": string,"schedule_id": string | null,"vehicle_id": string,"vendor_id": string | null
@@ -530,6 +624,11 @@ isOneToOne: false
 "create_organization":
 { Args: { "p_address_line1": string,"p_address_line2": string,"p_city": string,"p_contact_email": string,"p_contact_name": string,"p_contact_phone": string,"p_country": string,"p_fleet_size": number,"p_language": string,"p_name": string,"p_postal_code": string,"p_state": string }; Returns: string
                            },
+"expense_rollup":
+{ Args: { "p_from": string,"p_org": string,"p_to": string,"p_vehicle"?: string }; Returns: {
+              "category": Database["public"]['Enums']["expense_category"],"invoices": number,"kind": Database["public"]['Enums']["invoice_kind"],"labor_cents": number,"month": string,"other_cents": number,"parts_cents": number,"status": Database["public"]['Enums']["invoice_status"],"tax_cents": number,"total_cents": number,"vehicle_id": string
+            }[]
+                           },
 "invitation_preview":
 { Args: { "p_token": string }; Returns: {
               "email": string,"organization_name": string,"role": Database["public"]['Enums']["member_role"],"status": string
@@ -538,6 +637,11 @@ isOneToOne: false
 "my_invitations":
 { Args: Record<PropertyKey, never>; Returns: {
               "expires_at": string,"id": string,"organization_name": string,"role": Database["public"]['Enums']["member_role"]
+            }[]
+                           },
+"my_receipts":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "category": Database["public"]['Enums']["expense_category"],"created_at": string,"document_id": string,"id": string,"invoice_date": string,"needs_review": boolean,"status": Database["public"]['Enums']["invoice_status"],"total_cents": number,"unit_number": string,"vehicle_id": string,"vendor_name": string
             }[]
                            },
 "my_repair_requests":
@@ -550,10 +654,16 @@ isOneToOne: false
                            },
 "report_repair":
 { Args: { "p_description": string,"p_priority": Database["public"]['Enums']["repair_priority"],"p_title": string,"p_vehicle": string }; Returns: string
+                           },
+"save_invoice":
+{ Args: { "p_data": Json,"p_id": string,"p_items"?: Json }; Returns: string
+                           },
+"submit_receipt":
+{ Args: { "p_amount_cents": number,"p_category": Database["public"]['Enums']["expense_category"],"p_date": string,"p_document": string,"p_merchant": string,"p_note"?: string,"p_vehicle": string }; Returns: string
                            }
           }
           Enums: {
-            "document_kind": "vehicle_photo"|"registration"|"insurance"|"repair_photo"|"invoice_original"|"receipt"|"other","driver_status": "active"|"inactive","maintenance_category": "oil_change"|"tires"|"inspection"|"engine_service"|"custom","member_role": "owner"|"manager"|"driver"|"accountant","repair_priority": "low"|"normal"|"high"|"critical","repair_status": "reported"|"under_review"|"awaiting_approval"|"approved"|"in_progress"|"completed"|"cancelled","vehicle_category": "semi_truck"|"trailer"|"box_truck"|"commercial_van"|"other","vehicle_status": "active"|"under_repair"|"maintenance_due"|"out_of_service"|"archived"
+            "document_kind": "vehicle_photo"|"registration"|"insurance"|"repair_photo"|"invoice_original"|"receipt"|"other","driver_status": "active"|"inactive","expense_category": "repair"|"maintenance"|"tires"|"parts"|"fuel"|"other","invoice_kind": "invoice"|"receipt","invoice_status": "unpaid"|"paid"|"void","maintenance_category": "oil_change"|"tires"|"inspection"|"engine_service"|"custom","member_role": "owner"|"manager"|"driver"|"accountant","repair_priority": "low"|"normal"|"high"|"critical","repair_status": "reported"|"under_review"|"awaiting_approval"|"approved"|"in_progress"|"completed"|"cancelled","vehicle_category": "semi_truck"|"trailer"|"box_truck"|"commercial_van"|"other","vehicle_status": "active"|"under_repair"|"maintenance_due"|"out_of_service"|"archived"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -673,7 +783,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "document_kind": ["vehicle_photo", "registration", "insurance", "repair_photo", "invoice_original", "receipt", "other"],"driver_status": ["active", "inactive"],"maintenance_category": ["oil_change", "tires", "inspection", "engine_service", "custom"],"member_role": ["owner", "manager", "driver", "accountant"],"repair_priority": ["low", "normal", "high", "critical"],"repair_status": ["reported", "under_review", "awaiting_approval", "approved", "in_progress", "completed", "cancelled"],"vehicle_category": ["semi_truck", "trailer", "box_truck", "commercial_van", "other"],"vehicle_status": ["active", "under_repair", "maintenance_due", "out_of_service", "archived"]
+            "document_kind": ["vehicle_photo", "registration", "insurance", "repair_photo", "invoice_original", "receipt", "other"],"driver_status": ["active", "inactive"],"expense_category": ["repair", "maintenance", "tires", "parts", "fuel", "other"],"invoice_kind": ["invoice", "receipt"],"invoice_status": ["unpaid", "paid", "void"],"maintenance_category": ["oil_change", "tires", "inspection", "engine_service", "custom"],"member_role": ["owner", "manager", "driver", "accountant"],"repair_priority": ["low", "normal", "high", "critical"],"repair_status": ["reported", "under_review", "awaiting_approval", "approved", "in_progress", "completed", "cancelled"],"vehicle_category": ["semi_truck", "trailer", "box_truck", "commercial_van", "other"],"vehicle_status": ["active", "under_repair", "maintenance_due", "out_of_service", "archived"]
           }
         }
 } as const

@@ -277,7 +277,7 @@ erDiagram
 - `mileage_logs`: trigger rejects a reading lower than the vehicle's current odometer unless entered by an owner/manager with a note; updates `vehicles.odometer_miles`. `recorded_by` must be the caller.
 - `documents`: `path` must start with the organization id; MIME limited to PDF/JPEG/PNG/WebP; ≤ 15 MB; SHA-256 stored. Bucket `documents` is private with no `storage.objects` policies for browser roles.
 - `repair_requests`: trigger `app.enforce_repair_transition()` allows only the transitions in REQUIREMENTS R-REP-1 and writes `repair_activity`. `approved` requires a `repair_approvals` row by an owner/manager.
-- `invoices`: `total_cents = labor_cents + parts_cents + tax_cents + other` check via line items; unique `(organization_id, file_sha256)`; index `(organization_id, vendor_id, invoice_number)` used for soft duplicate warnings.
+- `invoices`: `total_cents` is generated (labor + parts + other + tax) and must be > 0; unique file SHA-256 and unique (lower vendor name, invoice number), both ignoring void invoices; index on (organization_id, lower vendor name, invoice_date, total_cents) for the soft duplicate warning.
 - `organization_invitations`: store only `sha256(token)`; partial unique on `(organization_id, email)` where not accepted.
 - Indexes on every FK and on `(organization_id, status)`, `(organization_id, invoice_date)`, `(organization_id, next_due_on)`.
 
@@ -306,8 +306,14 @@ erDiagram
 - `repair_photo_activity`: a photo document on a repair adds a timeline entry.
 - `maintenance_record_apply`: a service record moves its schedule's last-done mileage/date forward and logs higher mileage.
 
+### Invoice triggers and functions (M4)
+- `invoice_before_write`: void invoices are locked; kind, creator, submitter and an attached file are immutable; copies the vendor name and the file's SHA-256; a linked repair or maintenance record sets (or must match) the vehicle; the file must be an invoice or receipt document; stamps `paid_on`, `voided_at`, `reviewed_by`/`reviewed_at`.
+- `save_invoice(p_id, p_data, p_items)` (`security invoker`): insert or update plus line items in one transaction.
+- `submit_receipt(...)` (`security definer`): driver receipts, see SECURITY.md. `my_receipts()` returns the caller's own.
+- Unique indexes: `invoices_file_unique` (file SHA-256) and `invoices_number_unique` (lower vendor name + invoice number), both ignoring void invoices.
+
 ## Reporting
-SQL views/functions (`security invoker`, so RLS applies): `app.dashboard_summary(org, from, to, vehicle)`, `app.expense_by_month(...)`, `app.expense_by_vehicle(...)`. All metrics come from these.
+`public.expense_rollup(org, from, to, vehicle)` (`security invoker`, so RLS applies) returns invoice totals grouped by month, vehicle, category, kind and status, leaving void invoices out. `lib/expenses.ts` turns it into every figure on the dashboard, the Expenses page and the CSV.
 
 ## Migrations plan
 | File | Milestone | Contents |
@@ -315,5 +321,5 @@ SQL views/functions (`security invoker`, so RLS applies): `app.dashboard_summary
 | 20261213000001_foundation.sql | M1 ✅ | extensions (pgcrypto, citext, pg_trgm, btree_gist), enums, `app` helpers, organizations, profiles (+ trigger on auth.users), memberships, invitations, audit_logs, demo_requests, rate_limit, RLS |
 | 20261214000001_fleet.sql | M2 ✅ | vehicles, drivers, driver_assignments, mileage_logs, documents, private storage bucket, invitation functions, profile email copy, manager driver-invite policies |
 | 20261215000001_repairs_maintenance.sql | M3 ✅ | vendors, repair_requests, repair_approvals, repair_activity, maintenance_schedules (generated next-due columns), maintenance_records, `documents.repair_request_id`, workflow triggers, driver RPCs |
-| 0004_invoices_reporting.sql | M4 | invoices, line items, reporting functions |
-| seed.sql | M4 | dev-only fictional demo org (guarded: aborts unless `app.env = 'development'`) |
+| 20261215000002_invoices_expenses.sql | M4 ✅ (local) | invoices, invoice_line_items, expense enums, invoice/receipt document policies, `save_invoice`, `submit_receipt`, `my_receipts`, `expense_rollup` |
+| seed.sql | M4 ✅ | dev-only fictional demo org; runs on `supabase db reset` only and skips any database that already has organizations |

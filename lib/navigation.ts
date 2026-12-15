@@ -10,8 +10,8 @@ export const DASHBOARD_NAV: NavItem[] = [
   { href: "/drivers", label: "Drivers", icon: Users, capability: "drivers.manage" },
   { href: "/repairs", label: "Repairs", icon: Wrench, capability: "repairs.manage" },
   { href: "/maintenance", label: "Maintenance", icon: CalendarClock, capability: "maintenance.read" },
-  { href: "/invoices", label: "Invoice Cloud", icon: Receipt, capability: "invoices.read", milestone: 4 },
-  { href: "/expenses", label: "Expenses", icon: BarChart3, capability: "expenses.read", milestone: 4 },
+  { href: "/invoices", label: "Invoice Cloud", icon: Receipt, capability: "invoices.read" },
+  { href: "/expenses", label: "Expenses", icon: BarChart3, capability: "expenses.read" },
   { href: "/documents", label: "Documents", icon: FolderOpen, capability: "documents.read" },
   { href: "/settings", label: "Settings", icon: Settings },
 ];

@@ -95,7 +95,7 @@ export function FormMessage({ state }: { state: { ok: boolean; message?: string 
       role={state.ok ? "status" : "alert"}
       className={cn(
         "rounded-lg px-4 py-3 text-sm font-medium",
-        state.ok ? "bg-success/12 text-success" : "bg-destructive/10 text-destructive",
+        state.ok ? "bg-success/12 text-[oklch(0.42_0.12_155)] dark:text-success" : "bg-destructive/10 text-destructive",
       )}
     >
       {state.message}

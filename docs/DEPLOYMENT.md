@@ -37,6 +37,9 @@ Project `novmack-usa`, ref `jvvugughqxdojtvqbwgj`, region `us-east-1`, URL `http
 ## 4. Smoke test after deploy
 Register → verify email → create organization → add a vehicle → upload a PDF → open it.
 
+## Milestone 4 migration
+`20261215000002_invoices_expenses.sql` is applied locally only. Apply it to the hosted project (with approval) before deploying the M4 code, or Invoice Cloud and Expenses will error.
+
 ## Not done yet
 - Custom domain, custom SMTP, Supabase backups/PITR plan (free tier: daily backups only, projects pause after a week of inactivity).
 - Demo seed data is local-only and is never applied to the hosted project.
