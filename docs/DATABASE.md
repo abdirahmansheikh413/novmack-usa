@@ -292,6 +292,19 @@ erDiagram
 - `public.assign_vehicle(vehicle, driver|null)` → void — runs as the caller (RLS applies); ends the open assignment and starts a new one (M2)
 - `public.invitation_preview(token)` → org name, role, email, status — callable before sign-in (M2)
 - `public.accept_invitation(token)` / `public.accept_my_invitation(id)` / `public.my_invitations()` — invitation must match the caller's verified email; links a matching driver record (M2)
+- `app.my_repair_ids()` → repairs the caller reported while still a member (M3)
+- `app.repair_transition_allowed(from, to)` → the workflow graph; used by the `repair_requests` update trigger (M3)
+- `public.report_repair(vehicle, title, description, priority)` → uuid — the only way to create a repair: drivers for assigned vehicles, owners/managers for any (M3)
+- `public.my_repair_requests()` → the caller's own reports with a status timeline and **no cost fields** (M3)
+- `public.cancel_my_repair(id)` → a reporter withdraws a report that is still `reported` (M3)
+
+### Repair and maintenance triggers (M3)
+- `repair_before_insert`: per-organization number from 1001 (advisory lock), status forced to `reported`.
+- `repair_before_update`: identity columns are immutable; closed repairs are read-only except `actual_cost_cents` on completed ones; transitions must follow the graph; `approved` requires an approval row since the last status change; stamps `status_changed_at`, `completed_at`, `cancelled_at`.
+- `repair_after_write`: writes `repair_activity` rows (status, vendor, estimate, final cost); sets the vehicle to `under_repair` while a repair is `in_progress`, back to `active` when none is.
+- `approval_apply`: an approval needs status `awaiting_approval`; approve → `approved`, reject (note required) → `under_review`.
+- `repair_photo_activity`: a photo document on a repair adds a timeline entry.
+- `maintenance_record_apply`: a service record moves its schedule's last-done mileage/date forward and logs higher mileage.
 
 ## Reporting
 SQL views/functions (`security invoker`, so RLS applies): `app.dashboard_summary(org, from, to, vehicle)`, `app.expense_by_month(...)`, `app.expense_by_vehicle(...)`. All metrics come from these.
@@ -301,6 +314,6 @@ SQL views/functions (`security invoker`, so RLS applies): `app.dashboard_summary
 |---|---|---|
 | 20261213000001_foundation.sql | M1 ✅ | extensions (pgcrypto, citext, pg_trgm, btree_gist), enums, `app` helpers, organizations, profiles (+ trigger on auth.users), memberships, invitations, audit_logs, demo_requests, rate_limit, RLS |
 | 20261214000001_fleet.sql | M2 ✅ | vehicles, drivers, driver_assignments, mileage_logs, documents, private storage bucket, invitation functions, profile email copy, manager driver-invite policies |
-| 0003_repairs_maintenance.sql | M3 | vendors, repair_*, maintenance_* , transition trigger |
+| 20261215000001_repairs_maintenance.sql | M3 ✅ | vendors, repair_requests, repair_approvals, repair_activity, maintenance_schedules (generated next-due columns), maintenance_records, `documents.repair_request_id`, workflow triggers, driver RPCs |
 | 0004_invoices_reporting.sql | M4 | invoices, line items, reporting functions |
 | seed.sql | M4 | dev-only fictional demo org (guarded: aborts unless `app.env = 'development'`) |

@@ -67,6 +67,20 @@ TypeScript: **5.x** (decided in M1). `create-next-app` 16.5 pins `typescript ^5`
 | **`requireCapability` redirects to `/no-access`** | Error messages are stripped in production, so error.tsx couldn't tell "forbidden" from "crashed". Next's `forbidden()` is still experimental. |
 | **Status breakdown drawn with CSS bars**, not Recharts | Server-rendered, no client JavaScript, readable without a chart library. Recharts arrives with the spend charts in M4. |
 
+## Decisions made during Milestone 3
+
+| Decision | Why |
+|---|---|
+| **Workflow rules live in a Postgres trigger**, mirrored in `lib/repairs.ts` for the UI | The database is the one place every write passes through; the UI copy only decides which buttons to show. |
+| **Approving is inserting an approval row**; a trigger moves the status | The decision and the status can't disagree, and every approval has a named approver and time. |
+| **Rejecting sends a repair back to review** (not cancelled) | Usually the answer is "get another quote", not "don't fix the truck". Cancel stays a separate action. |
+| **Drivers use three RPCs instead of table access** | Simplest way to guarantee they never see costs or shop details, even by crafting queries. |
+| **Vehicle status follows repairs automatically** (`in_progress` → under repair) | Removes a step managers would forget; "out of service" stays manual. |
+| **Next-due mileage/date are generated columns** | Always consistent with the interval and last-done values; due-soon/overdue is computed at read time because it depends on today and the odometer. |
+| **Due soon = within 1,000 miles or 14 days; "today" in US Central time** | Simple fixed thresholds for Phase 1; per-org settings later. |
+| **Receipts moved to Milestone 4** | Receipts belong with Invoice Cloud (duplicate detection, paid/unpaid), not as loose repair photos. |
+| **Report form saves first, then uploads photos** | A weak phone signal can't lose the report itself; failed photos are reported and can be retried from the repair page. |
+
 ## Local environment (this Mac)
 
 Present: Node 24, npm 11, git, Docker, gh.

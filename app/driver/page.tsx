@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Construction, FileText, Truck } from "lucide-react";
+import { FileText, Truck, Wrench } from "lucide-react";
 import { requireMembership } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
 import { CATEGORY_LABELS, DOCUMENT_KIND_LABELS, miles } from "@/lib/fleet";
-import { Wordmark } from "@/components/brand/wordmark";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { DRIVER_STATUS_COPY, repairNumber } from "@/lib/repairs";
+import { dueState, describeDue, DUE_LABELS, DUE_TONE, scheduleName, todayISO, type MaintenanceCategory } from "@/lib/maintenance";
+import { RepairStatusBadge } from "@/components/repairs/repair-status-badge";
+import { cn } from "@/lib/utils";
 import { MileageForm } from "@/components/fleet/vehicle-controls";
 import { StatusBadge } from "@/components/fleet/status-badge";
 import { logMileage } from "@/app/(dashboard)/fleet/actions";
@@ -19,26 +21,16 @@ export default async function DriverHome() {
 
   const supabase = await createClient();
   // RLS returns only vehicles currently assigned to this driver, and only files shared with them.
-  const [{ data: vehicles }, { data: docs }] = await Promise.all([
+  const today = todayISO();
+  const [{ data: vehicles }, { data: docs }, { data: repairs }, { data: schedules }] = await Promise.all([
     supabase.from("vehicles").select("id, unit_number, make, model, year, category, status, license_plate, license_state, odometer_miles").is("archived_at", null).order("unit_number"),
     supabase.from("documents").select("id, vehicle_id, kind, file_name").eq("driver_visible", true).order("created_at", { ascending: false }),
+    supabase.rpc("my_repair_requests"),
+    supabase.from("maintenance_schedules").select("id, vehicle_id, category, custom_label, next_due_miles, next_due_on").is("archived_at", null),
   ]);
 
   return (
-    <div className="min-h-dvh bg-muted">
-      <header className="sticky top-0 z-10 flex items-center justify-between bg-navy-950 px-4 py-2 text-white">
-        <Wordmark inverted href="/driver" />
-        <div className="flex items-center gap-1">
-          <ThemeToggle className="text-white hover:bg-white/10 hover:text-white" />
-          <Link href="/settings" className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-white/80 hover:text-white">
-            Profile
-          </Link>
-          <form action="/auth/signout" method="post">
-            <button className="min-h-11 rounded-md px-3 text-sm font-medium text-white/80 hover:text-white">Sign out</button>
-          </form>
-        </div>
-      </header>
-      <main className="mx-auto grid max-w-md gap-5 px-4 py-6">
+    <>
         <div>
           <p className="text-sm text-muted-foreground">{membership.organizationName}</p>
           <h1 className="text-2xl font-extrabold">Hi{user.fullName ? `, ${user.fullName.split(" ")[0]}` : ""}</h1>
@@ -72,17 +64,13 @@ export default async function DriverHome() {
                   <h3 className="mb-3 font-bold">Log mileage</h3>
                   <MileageForm action={logMileage.bind(null, v.id)} current={v.odometer_miles} />
                 </div>
-                <button
-                  type="button"
-                  disabled
-                  className="flex min-h-14 items-center justify-center gap-2 rounded-xl border border-dashed text-muted-foreground"
-                  aria-describedby={`soon-${v.id}`}
+                <Link
+                  href={`/driver/report?vehicle=${v.id}`}
+                  className="flex min-h-14 items-center justify-center gap-2 rounded-xl bg-primary text-lg font-semibold text-primary-foreground hover:bg-primary/90"
                 >
-                  <Construction className="size-5" aria-hidden /> Report a problem
-                </button>
-                <p id={`soon-${v.id}`} className="-mt-3 text-center text-sm text-muted-foreground">
-                  Repair reports arrive in Milestone 3.
-                </p>
+                  <Wrench className="size-5" aria-hidden /> Report a problem
+                </Link>
+                <DueList vehicleId={v.id} odometer={v.odometer_miles} schedules={schedules ?? []} today={today} />
                 {files.length ? (
                   <div>
                     <h3 className="mb-2 font-bold">Documents</h3>
@@ -102,13 +90,71 @@ export default async function DriverHome() {
             );
           })
         ) : (
-          <section className="grid place-items-center rounded-2xl border border-dashed bg-card px-6 py-12 text-center">
+          <section className="grid place-items-center rounded-2xl border border-dashed bg-card px-6 py-12 text-center" data-empty>
             <Truck className="size-10 text-primary" aria-hidden />
             <h2 className="mt-4 text-xl font-bold">No vehicle assigned</h2>
             <p className="mt-2 text-muted-foreground">Your fleet manager will assign you a vehicle. It will show up here.</p>
           </section>
         )}
-      </main>
+
+        <section aria-labelledby="reports" className="grid gap-3">
+          <h2 id="reports" className="text-lg font-bold">
+            My reports
+          </h2>
+          {repairs?.length ? (
+            <ul className="grid gap-2">
+              {repairs.slice(0, 10).map((r) => (
+                <li key={r.id}>
+                  <Link href={`/driver/repairs/${r.id}`} className="flex items-center justify-between gap-3 rounded-xl border bg-card p-4 hover:border-primary/50">
+                    <span className="min-w-0">
+                      <span className="block truncate font-semibold">{r.title}</span>
+                      <span className="block text-sm text-muted-foreground">
+                        {repairNumber(r.number)} · Unit {r.unit_number} · {DRIVER_STATUS_COPY[r.status]}
+                      </span>
+                    </span>
+                    <RepairStatusBadge status={r.status} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">Problems you report will show here with their progress.</p>
+          )}
+        </section>
+    </>
+  );
+}
+
+function DueList({
+  vehicleId,
+  odometer,
+  schedules,
+  today,
+}: {
+  vehicleId: string;
+  odometer: number;
+  schedules: { id: string; vehicle_id: string; category: MaintenanceCategory; custom_label: string | null; next_due_miles: number | null; next_due_on: string | null }[];
+  today: string;
+}) {
+  const items = schedules
+    .filter((s) => s.vehicle_id === vehicleId)
+    .map((s) => ({ s, due: dueState(s, odometer, today) }))
+    .filter((x) => x.due.state !== "ok");
+  if (!items.length) return null;
+  return (
+    <div>
+      <h3 className="mb-2 font-bold">Maintenance due</h3>
+      <ul className="grid gap-2">
+        {items.map(({ s, due }) => (
+          <li key={s.id} className="flex items-center justify-between gap-2 rounded-xl border px-3 py-2">
+            <span>
+              <span className="block font-medium">{scheduleName(s)}</span>
+              <span className="block text-sm text-muted-foreground">{describeDue(due)}</span>
+            </span>
+            <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", DUE_TONE[due.state])}>{DUE_LABELS[due.state]}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

@@ -52,11 +52,22 @@
 - Role checks in pages and actions redirect to `/no-access` (production builds hide error details, so a thrown error couldn't explain itself).
 - Tests: `tests/db/fleet.test.ts` (34 cases) plus the fleet e2e test, which also checks that a disguised HTML file is refused.
 
+## Implemented in Milestone 3
+- RLS on vendors, repair_requests, repair_approvals, repair_activity, maintenance_schedules, maintenance_records. Office roles (owner, manager, accountant) read repairs; only owners and managers change them.
+- Drivers never read repair tables. They use `report_repair`, `my_repair_requests` and `cancel_my_repair`, which return only their own reports and no costs, shop or approval details.
+- No insert policy on `repair_requests`: reporting goes through one function that checks role and vehicle assignment.
+- The workflow is enforced by a database trigger, not just the UI: no skipped steps, no "approved" without an approval record, closed repairs locked. Approvals must be recorded as the signed-in user; a rejection needs a reason.
+- The activity timeline is written by triggers; users may add comments only, as themselves, and can't edit or delete entries.
+- Repair photos: images only (JPEG/PNG/WebP, magic bytes checked, 15 MB), at most 5 per report from the form, on a repair the uploader may see. Drivers may attach photos only to their own reports.
+- Composite foreign keys keep a repair's vehicle, shop and photos inside one organization.
+- Tests: `tests/db/repairs.test.ts` (35 cases), `tests/unit/repairs.test.ts`, `tests/e2e/repairs.spec.ts`.
+
 ## Known Phase 1 limits
 - CSP allows inline scripts (`'unsafe-inline'`) because Next's bootstrap needs it without per-request nonces.
 - Local `email_sent` rate limit is raised to 100/h for testing; set production limits in the Supabase dashboard.
 - No MFA (Supabase supports TOTP; recommended for owners in Phase 2).
 - No malware scanning of uploads (type/size/magic-byte checks only).
 - Invitation links are shown once for the inviter to send; there is no email delivery until an email provider is chosen.
+- An "Unsafe to drive" report doesn't alert anyone; the form tells the driver to phone their manager. Push/SMS alerts need a provider (later phase).
 - Archived documents stay in storage (hidden, not deleted), so records survive; there is no hard-delete yet.
 - Privacy Policy and Terms are drafts requiring legal review.

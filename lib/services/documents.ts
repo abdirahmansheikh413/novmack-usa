@@ -11,6 +11,11 @@ export function vehiclePath(organizationId: string, vehicleId: string, mime: Upl
   return `${organizationId}/vehicles/${vehicleId}/${randomUUID()}.${ALLOWED_UPLOAD_TYPES[mime]}`;
 }
 
+/** Storage path for a repair photo. */
+export function repairPath(organizationId: string, repairId: string, mime: UploadMime) {
+  return `${organizationId}/repairs/${repairId}/${randomUUID()}.${ALLOWED_UPLOAD_TYPES[mime]}`;
+}
+
 /** Detects the real file type from its first bytes, ignoring the name and the browser's claim. */
 export function sniffMime(bytes: Uint8Array): UploadMime | null {
   const starts = (...sig: number[]) => sig.every((b, i) => bytes[i] === b);

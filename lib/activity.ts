@@ -1,5 +1,6 @@
 import { CATEGORY_LABELS, STATUS_LABELS, miles, type VehicleStatus } from "@/lib/fleet";
 import { DOCUMENT_KIND_LABELS, type DocumentKind } from "@/lib/fleet";
+import { MAINTENANCE_LABELS } from "@/lib/maintenance";
 
 type Entry = { action: string; entity: string; changes: unknown };
 type Changes = Record<string, unknown> & Record<string, { from?: unknown; to?: unknown } | unknown>;
@@ -28,7 +29,22 @@ export function describe(e: Entry, unitById: Map<string, string>, driverById: Ma
     case "mileage_logs:insert":
       return `Logged ${miles(Number(c.odometer_miles))} on ${unit(c.vehicle_id)}`;
     case "documents:insert":
+      if (c.repair_request_id) return `Added a photo to a repair on ${unit(c.vehicle_id)}`;
       return `Uploaded ${DOCUMENT_KIND_LABELS[c.kind as DocumentKind]?.toLowerCase() ?? "a file"} for ${unit(c.vehicle_id)}`;
+    case "repair_requests:insert":
+      return `Reported a problem on ${unit(c.vehicle_id)}: ${c.title}`;
+    case "repair_requests:update": {
+      const status = to("status") as string | undefined;
+      if (!status) return null; // vendor/cost edits are on the repair's own timeline
+      const label = { under_review: "started review of", awaiting_approval: "requested approval for", approved: "approved", in_progress: "started", completed: "completed", cancelled: "cancelled" }[status];
+      return label ? `${label.charAt(0).toUpperCase()}${label.slice(1)} a repair` : null;
+    }
+    case "maintenance_records:insert":
+      return `Recorded ${c.category === "custom" ? c.custom_label : (MAINTENANCE_LABELS[c.category as keyof typeof MAINTENANCE_LABELS] ?? "service").toLowerCase()} on ${unit(c.vehicle_id)}`;
+    case "maintenance_schedules:insert":
+      return `Added a maintenance schedule for ${unit(c.vehicle_id)}`;
+    case "vendors:insert":
+      return `Added repair shop ${c.name}`;
     case "organization_memberships:insert":
       return "A new member joined";
     case "organization_invitations:insert":
