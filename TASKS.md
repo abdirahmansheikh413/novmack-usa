@@ -1,6 +1,6 @@
 # NovMack USA — Phase 1 tasks
 
-Status: **Milestone 2 complete — awaiting review before Milestone 3.**
+Status: **Milestone 3 complete — awaiting review before Milestone 4.**
 
 ## Milestone 0 — Planning
 - [x] Inspect directory and local toolchain
@@ -39,11 +39,14 @@ Status: **Milestone 2 complete — awaiting review before Milestone 3.**
 - [x] Milestone report
 
 ## Milestone 3 — Repairs and maintenance
-- [ ] Migration: vendors, repair_requests, repair_approvals, repair_activity, maintenance_schedules, maintenance_records
-- [ ] Repair workflow (7 statuses, transition rules enforced in DB + server)
-- [ ] Mobile driver portal (`/driver`): my truck, mileage, report issue with photos, repair status, receipts, documents
-- [ ] Maintenance schedules by mileage/date, overdue detection, complete → record
-- [ ] Activity timelines
+- [x] Migration: vendors, repair_requests, repair_approvals, repair_activity, maintenance_schedules, maintenance_records
+- [x] Repair workflow (7 statuses, transition rules enforced in DB + server); approve / send back with note; vehicle status follows in-progress repairs
+- [x] Mobile driver portal (`/driver`): my truck, mileage, report issue with photos, repair status, withdraw, maintenance due, documents
+- [ ] Driver receipt upload: moved to Milestone 4 (Invoice Cloud), where receipts get their own records
+- [x] Repair shops (vendors): add, edit, remove
+- [x] Maintenance schedules by mileage/date, overdue + due-soon detection, record service → schedule moves forward
+- [x] Activity timelines (per repair, and repairs/maintenance in the dashboard feed)
+- [x] Vehicle profile Repairs + Maintenance tabs; dashboard open repairs + maintenance due
 
 ## Milestone 4 — Invoices and reporting
 - [ ] Migration: invoices, invoice_line_items

@@ -80,8 +80,8 @@ test("owner registers, verifies email, creates an organization, signs out and ba
   await expect(page).toHaveURL(/\/overview/);
 
   // Unbuilt sections are clearly labelled
-  await page.goto("/repairs");
-  await expect(page.getByText("Arriving in Milestone 3")).toBeVisible();
+  await page.goto("/invoices");
+  await expect(page.getByText("Arriving in Milestone 4")).toBeVisible();
 
   // Profile update persists
   await page.goto("/settings");

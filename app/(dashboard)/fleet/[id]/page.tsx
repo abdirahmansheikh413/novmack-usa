@@ -14,6 +14,10 @@ import { DocumentUploader } from "@/components/documents/uploader";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { assignDriver, logMileage, setArchived } from "../actions";
+import { VehicleMaintenance } from "@/components/maintenance/vehicle-maintenance";
+import { RepairStatusBadge } from "@/components/repairs/repair-status-badge";
+import { formatCents } from "@/lib/money";
+import { PRIORITY_LABELS, repairNumber } from "@/lib/repairs";
 
 export const metadata: Metadata = { title: "Vehicle" };
 
@@ -22,8 +26,8 @@ const TABS = [
   { id: "documents", label: "Documents" },
   { id: "mileage", label: "Mileage" },
   { id: "drivers", label: "Drivers" },
-  { id: "repairs", label: "Repairs", milestone: 3 },
-  { id: "maintenance", label: "Maintenance", milestone: 3 },
+  { id: "repairs", label: "Repairs" },
+  { id: "maintenance", label: "Maintenance" },
   { id: "invoices", label: "Invoices", milestone: 4 },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
@@ -162,6 +166,11 @@ export default async function VehiclePage({ params, searchParams }: { params: Pr
         </section>
       ) : null}
 
+      {tab === "repairs" ? <RepairsTab vehicleId={id} canReport={can(membership.role, "repairs.manage") && !archived} /> : null}
+      {tab === "maintenance" ? (
+        <VehicleMaintenance vehicleId={id} organizationId={membership.organizationId} odometer={v.odometer_miles} canWrite={can(membership.role, "maintenance.write") && !archived} />
+      ) : null}
+
       {TABS.map((t) =>
         "milestone" in t && tab === t.id ? (
           <section key={t.id} aria-label={t.label} className="grid place-items-center rounded-2xl border border-dashed bg-card px-6 py-14 text-center">
@@ -255,5 +264,51 @@ async function AssignTab({ vehicleId, organizationId, currentDriverId }: { vehic
         </p>
       )}
     </div>
+  );
+}
+
+async function RepairsTab({ vehicleId, canReport }: { vehicleId: string; canReport: boolean }) {
+  const supabase = await createClient();
+  // Accountants and managers see this list; RLS returns nothing to roles without repair access.
+  const { data: repairs } = await supabase
+    .from("repair_requests")
+    .select("id, number, title, status, priority, created_at, completed_at, actual_cost_cents, estimated_cost_cents, vendors(name)")
+    .eq("vehicle_id", vehicleId)
+    .order("created_at", { ascending: false });
+  const spent = (repairs ?? []).filter((r) => r.status === "completed").reduce((t, r) => t + (r.actual_cost_cents ?? 0), 0);
+  return (
+    <section aria-label="Repairs" className="grid gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-muted-foreground">
+          {repairs?.length ?? 0} {repairs?.length === 1 ? "repair" : "repairs"} · {formatCents(spent)} on completed repairs
+        </p>
+        {canReport ? (
+          <Link href={`/repairs/new?vehicle=${vehicleId}`} className={buttonVariants({ size: "lg", className: "h-11" })}>
+            Report a problem
+          </Link>
+        ) : null}
+      </div>
+      {repairs?.length ? (
+        <ul className="divide-y rounded-2xl border bg-card">
+          {repairs.map((r) => (
+            <li key={r.id}>
+              <Link href={`/repairs/${r.id}`} className="flex flex-wrap items-center justify-between gap-2 px-6 py-3 hover:bg-muted/40">
+                <span className="min-w-0">
+                  <span className="block truncate font-semibold">{r.title}</span>
+                  <span className="block text-sm text-muted-foreground">
+                    {repairNumber(r.number)} · {date(r.created_at)} · {PRIORITY_LABELS[r.priority]}
+                    {r.vendors?.name ? ` · ${r.vendors.name}` : ""}
+                    {r.actual_cost_cents !== null ? ` · ${formatCents(r.actual_cost_cents)}` : ""}
+                  </span>
+                </span>
+                <RepairStatusBadge status={r.status} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="rounded-2xl border border-dashed bg-card px-6 py-10 text-center text-muted-foreground">No repairs for this vehicle.</p>
+      )}
+    </section>
   );
 }
