@@ -1,0 +1,37 @@
+# Deployment (Vercel + hosted Supabase)
+
+Code: https://github.com/abdirahmansheikh413/novmack-usa (public). Vercel builds `main`.
+
+## 1. Hosted Supabase project
+1. Create a project (region `us-east-1`). Apply `supabase/migrations/*` in filename order.
+2. **Authentication → URL configuration**
+   - Site URL: your Vercel production URL, e.g. `https://novmack-usa.vercel.app`
+   - Redirect URLs: `https://novmack-usa.vercel.app/**` and `https://*-abdirahmansheikh413s-projects.vercel.app/**` (preview deployments, adjust to your Vercel team slug)
+3. **Authentication → Providers → Email**: confirm email ON; secure password change ON.
+4. **Authentication → Policies (password)**: minimum length 10, require letters and digits.
+5. **Authentication → Email templates**: replace the *Confirm signup* and *Reset password* bodies with
+   `supabase/templates/confirmation.html` and `recovery.html` (they use token-hash links to `/auth/confirm`, which work across devices).
+6. **Email sending**: Supabase's built-in sender is for testing only (a few emails per hour, may land in spam).
+   Configure custom SMTP (Resend, Postmark, SES…) before real users. This is the open "email sender" question in REQUIREMENTS.md.
+
+## 2. Vercel environment variables (Production and Preview)
+| Name | Value | Notes |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Project URL | public |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | publishable key (`sb_publishable_…`) | public, protected by RLS |
+| `SUPABASE_SERVICE_ROLE_KEY` | secret key (`sb_secret_…`) from Supabase → Project Settings → API Keys | **server only. Paste it into Vercel yourself; never commit or share it** |
+| `NEXT_PUBLIC_SITE_URL` | `https://novmack-usa.vercel.app` | used in email links and metadata |
+
+`NEXT_PUBLIC_*` values are baked in at build time: redeploy after changing them.
+
+## 3. Vercel project
+1. vercel.com/new → Import `abdirahmansheikh413/novmack-usa`. Framework: Next.js (auto). Root directory: `/`.
+2. Add the variables above, then Deploy.
+3. After the first deploy, put the final URL into Supabase Site URL / Redirect URLs (step 1.2) and `NEXT_PUBLIC_SITE_URL`, then redeploy.
+
+## 4. Smoke test after deploy
+Register → verify email → create organization → add a vehicle → upload a PDF → open it.
+
+## Not done yet
+- Custom domain, custom SMTP, Supabase backups/PITR plan (free tier: daily backups only, projects pause after a week of inactivity).
+- Demo seed data is local-only and is never applied to the hosted project.
