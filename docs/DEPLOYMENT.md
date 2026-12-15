@@ -5,7 +5,7 @@ Code: https://github.com/abdirahmansheikh413/novmack-usa (public). Vercel builds
 ## 1. Hosted Supabase project
 Project `novmack-usa`, ref `jvvugughqxdojtvqbwgj`, region `us-east-1`, URL `https://jvvugughqxdojtvqbwgj.supabase.co`.
 
-1. ✅ Created 2026-12-14; migrations `foundation` and `fleet` applied (via the Supabase connector, so the hosted
+1. ✅ Created 2026-12-14; migrations `foundation` and `fleet` applied (`repairs_maintenance` applied 2026-12-15) (via the Supabase connector, so the hosted
    migration history uses its own timestamps, not the local filenames; apply future migrations the same way or
    repair the history before using `supabase db push`). Security advisor findings reviewed: all intentional
    (server-only tables without policies; invitation/onboarding RPCs that check the caller themselves).
