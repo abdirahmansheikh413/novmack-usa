@@ -41,6 +41,7 @@ export async function register(_prev: FormState, fd: FormData): Promise<FormStat
     email: parsed.data.email,
     password: parsed.data.password,
     options: { data: { full_name: parsed.data.fullName }, emailRedirectTo: `${site()}/auth/confirm?next=/onboarding` },
+    // Invitations are matched to the verified email on the onboarding screen, so no token is carried here.
   });
   if (error) {
     if (error.code === "weak_password") return { ok: false, fieldErrors: { password: [error.message] }, values };

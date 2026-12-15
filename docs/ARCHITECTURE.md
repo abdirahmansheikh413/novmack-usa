@@ -53,6 +53,20 @@ TypeScript: **5.x** (decided in M1). `create-next-app` 16.5 pins `typescript ^5`
 | **Sidebar state in a cookie** | Server renders the right width immediately (no flash). |
 | **CSP without nonces** | Nonces would force every page dynamic. `script-src` includes `'unsafe-inline'`; noted in SECURITY.md. |
 
+## Decisions made during Milestone 2
+
+| Decision | Why |
+|---|---|
+| **Uploads go browser → storage with a signed upload URL**, then the server verifies | Server Actions cap request bodies at 1 MB; streaming 15 MB through Next would also cost memory. The server still decides who may upload and checks the real bytes afterwards. |
+| **No storage policies for browser roles** | Every file read goes through an RLS check on `documents` first. One rule to reason about instead of two. |
+| **Invitations as one-time links** (no email yet) | No email provider is chosen. The link is shown once to the inviter. Acceptance also works from onboarding by verified email, so it survives signing up on another device. |
+| **Managers may invite drivers** | Day-to-day driver onboarding is a manager's job; inviting managers/accountants stays with owners. |
+| **A driver can hold several vehicles; a vehicle has one driver** | Tractor + trailer is normal. The plan said one each; relaxed after review. |
+| **Mileage only via `mileage_logs`** | Every odometer change is recorded with who and when; the form's odometer field writes a log entry. |
+| **Activity feed from `audit_logs`** | Already written by triggers for every change; no second event table. Managers now see fleet entries. |
+| **`requireCapability` redirects to `/no-access`** | Error messages are stripped in production, so error.tsx couldn't tell "forbidden" from "crashed". Next's `forbidden()` is still experimental. |
+| **Status breakdown drawn with CSS bars**, not Recharts | Server-rendered, no client JavaScript, readable without a chart library. Recharts arrives with the spend charts in M4. |
+
 ## Local environment (this Mac)
 
 Present: Node 24, npm 11, git, Docker, gh.
@@ -85,14 +99,14 @@ Deviation: `onboarding/` sits outside `(dashboard)` because a signed-in user wit
 
 | Capability | Owner | Manager | Driver | Accountant |
 |---|---|---|---|---|
-| Org settings, invite/remove members, roles | ✓ | | | |
+| Org settings, invite/remove members, roles | ✓ | invite drivers only | | |
 | Vehicles & drivers: create/edit/archive | ✓ | ✓ | | |
 | Vehicles: read | all | all | assigned only | all |
 | Repairs: report | ✓ | ✓ | assigned vehicles | |
 | Repairs: review, assign shop, approve, complete | ✓ | ✓ | | |
 | Maintenance | ✓ | ✓ | read assigned | read |
 | Invoices & expenses | ✓ | ✓ | upload receipts for own repairs | ✓ |
-| Audit log | ✓ | | | |
+| Audit log / recent activity | ✓ | fleet entries | | |
 
 ## Extension points for later phases (not built now)
 - `lib/services/invoices.ts` exposes `extractInvoice()` returning "not available"; Phase 2 AI extraction plugs in there.

@@ -31,14 +31,23 @@ export function LoginForm({ next, linkError }: { next?: string; linkError?: bool
   );
 }
 
-export function RegisterForm() {
+export function RegisterForm({ invite }: { invite?: string }) {
   const [state, action] = useActionState(register, initialFormState);
   const v = state.values ?? {};
   const e = state.fieldErrors ?? {};
   return (
     <form action={action} className="grid gap-4" noValidate>
       <Field name="fullName" label="Full name" autoComplete="name" required defaultValue={v.fullName} errors={e.fullName} />
-      <Field name="email" label="Work email" type="email" autoComplete="email" required defaultValue={v.email} errors={e.email} />
+      <Field
+        name="email"
+        label="Work email"
+        type="email"
+        autoComplete="email"
+        required
+        defaultValue={v.email}
+        errors={e.email}
+        hint={invite ? "Use the email address your invitation was sent to." : undefined}
+      />
       <Field name="password" label="Password" type="password" autoComplete="new-password" required hint={PW_HINT} errors={e.password} />
       <FormMessage state={state} />
       <SubmitButton pendingText="Creating account…">Create account</SubmitButton>

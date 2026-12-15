@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireMembership } from "@/lib/auth/guards";
-import { ROLE_LABELS } from "@/lib/auth/permissions";
+import { can, ROLE_LABELS } from "@/lib/auth/permissions";
+import { OnboardingForm } from "@/app/onboarding/onboarding-form";
+import { updateOrganization } from "./actions";
+import { ChevronRight, Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { ProfileForm } from "./profile-form";
 
@@ -18,6 +21,19 @@ export default async function SettingsPage() {
   return (
     <div className="mx-auto grid max-w-3xl gap-8">
       <h1 className="text-3xl font-extrabold">Settings</h1>
+
+      {can(membership.role, "members.manage") ? (
+        <Link href="/settings/team" className="flex min-h-16 items-center gap-4 rounded-2xl border bg-card p-5 hover:border-primary/50">
+          <span className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary">
+            <Users className="size-5" aria-hidden />
+          </span>
+          <span className="flex-1">
+            <span className="block font-bold">Team</span>
+            <span className="block text-sm text-muted-foreground">Invite people, change roles, remove access</span>
+          </span>
+          <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
+        </Link>
+      ) : null}
 
       <section className="rounded-2xl border bg-card p-6" aria-labelledby="profile">
         <h2 id="profile" className="text-xl font-bold">
@@ -44,22 +60,41 @@ export default async function SettingsPage() {
           <h2 id="org" className="text-xl font-bold">
             Organization
           </h2>
-          <dl className="mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-2">
-            {[
-              ["Company", org.name],
-              ["Fleet size", String(org.fleet_size)],
-              ["Contact", `${org.contact_name} · ${org.contact_email}`],
-              ["Phone", org.contact_phone ?? "—"],
-              ["Address", [org.address_line1, org.address_line2, `${org.city}, ${org.state} ${org.postal_code}`].filter(Boolean).join(", ")],
-              ["Language", org.preferred_language === "es" ? "Español" : "English"],
-            ].map(([k, v]) => (
-              <div key={k}>
-                <dt className="text-sm text-muted-foreground">{k}</dt>
-                <dd className="font-medium break-words">{v}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-5 text-sm text-muted-foreground">Editing organization details and managing members arrive in Milestone 2.</p>
+          {can(membership.role, "org.manage") ? (
+            <div className="mt-5">
+              <OnboardingForm
+                action={updateOrganization}
+                submitLabel="Save organization"
+                pendingLabel="Saving…"
+                defaults={{
+                  companyName: org.name,
+                  fleetSize: String(org.fleet_size),
+                  language: org.preferred_language,
+                  contactName: org.contact_name,
+                  contactEmail: org.contact_email,
+                  contactPhone: org.contact_phone ?? "",
+                  addressLine1: org.address_line1,
+                  addressLine2: org.address_line2 ?? "",
+                  city: org.city,
+                  state: org.state,
+                  postalCode: org.postal_code,
+                }}
+              />
+            </div>
+          ) : (
+            <dl className="mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+              {[
+                ["Company", org.name],
+                ["Contact", `${org.contact_name} · ${org.contact_email}`],
+                ["Address", [org.address_line1, org.address_line2, `${org.city}, ${org.state} ${org.postal_code}`].filter(Boolean).join(", ")],
+              ].map(([k, v]) => (
+                <div key={k}>
+                  <dt className="text-sm text-muted-foreground">{k}</dt>
+                  <dd className="font-medium break-words">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </section>
       ) : null}
     </div>

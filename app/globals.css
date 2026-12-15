@@ -91,7 +91,7 @@
   --radius: 0.625rem;
   --sidebar: var(--navy-950);
   --sidebar-foreground: oklch(0.92 0.02 262);
-  --sidebar-primary: var(--blue-500);
+  --sidebar-primary: var(--blue-600); /* white text on blue-500 fails AA contrast */
   --sidebar-primary-foreground: oklch(1 0 0);
   --sidebar-accent: var(--navy-800);
   --sidebar-accent-foreground: oklch(1 0 0);

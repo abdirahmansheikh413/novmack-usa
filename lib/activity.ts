@@ -1,0 +1,39 @@
+import { CATEGORY_LABELS, STATUS_LABELS, miles, type VehicleStatus } from "@/lib/fleet";
+import { DOCUMENT_KIND_LABELS, type DocumentKind } from "@/lib/fleet";
+
+type Entry = { action: string; entity: string; changes: unknown };
+type Changes = Record<string, unknown> & Record<string, { from?: unknown; to?: unknown } | unknown>;
+
+/** Turns an audit-log row into a short sentence, or null if it isn't worth showing. */
+export function describe(e: Entry, unitById: Map<string, string>, driverById: Map<string, string>): string | null {
+  const c = (e.changes ?? {}) as Changes;
+  const to = (k: string) => (c[k] as { to?: unknown } | undefined)?.to;
+  const unit = (id: unknown) => (typeof id === "string" && unitById.get(id) ? `Unit ${unitById.get(id)}` : "a vehicle");
+  switch (`${e.entity}:${e.action}`) {
+    case "vehicles:insert":
+      return `Added Unit ${c.unit_number} (${CATEGORY_LABELS[c.category as keyof typeof CATEGORY_LABELS] ?? "vehicle"})`;
+    case "vehicles:update": {
+      // Odometer changes are already shown as the mileage entry that caused them.
+      if (Object.keys(c).every((k) => k === "odometer_miles")) return null;
+      const name = `Unit ${(to("unit_number") as string) ?? unitById.get(String(c.id ?? "")) ?? ""}`.trim();
+      const status = to("status") as VehicleStatus | undefined;
+      if (status === "archived") return `Archived a vehicle`;
+      if (status) return `Changed a vehicle's status to ${STATUS_LABELS[status]}`;
+      return name === "Unit" ? "Updated a vehicle" : `Updated ${name}`;
+    }
+    case "drivers:insert":
+      return `Added driver ${c.full_name}`;
+    case "driver_assignments:insert":
+      return `Assigned ${driverById.get(String(c.driver_id)) ?? "a driver"} to ${unit(c.vehicle_id)}`;
+    case "mileage_logs:insert":
+      return `Logged ${miles(Number(c.odometer_miles))} on ${unit(c.vehicle_id)}`;
+    case "documents:insert":
+      return `Uploaded ${DOCUMENT_KIND_LABELS[c.kind as DocumentKind]?.toLowerCase() ?? "a file"} for ${unit(c.vehicle_id)}`;
+    case "organization_memberships:insert":
+      return "A new member joined";
+    case "organization_invitations:insert":
+      return `Invited ${c.email}`;
+    default:
+      return null;
+  }
+}

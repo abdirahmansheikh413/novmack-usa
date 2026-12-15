@@ -57,6 +57,134 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"documents": {
+                  Row: {
+                    "archived_at": string | null,"bucket": string,"created_at": string,"driver_id": string | null,"driver_visible": boolean,"file_name": string,"id": string,"kind": Database["public"]['Enums']["document_kind"],"mime_type": string,"organization_id": string,"path": string,"sha256": string,"size_bytes": number,"uploaded_by": string,"vehicle_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"bucket"?: string,"created_at"?: string,"driver_id"?: string | null,"driver_visible"?: boolean,"file_name": string,"id"?: string,"kind": Database["public"]['Enums']["document_kind"],"mime_type": string,"organization_id": string,"path": string,"sha256": string,"size_bytes": number,"uploaded_by": string,"vehicle_id"?: string | null
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"bucket"?: string,"created_at"?: string,"driver_id"?: string | null,"driver_visible"?: boolean,"file_name"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["document_kind"],"mime_type"?: string,"organization_id"?: string,"path"?: string,"sha256"?: string,"size_bytes"?: number,"uploaded_by"?: string,"vehicle_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "documents_organization_id_driver_id_fkey"
+      columns: ["organization_id","driver_id"]
+isOneToOne: false
+      referencedRelation: "drivers"
+      referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "documents_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "documents_organization_id_vehicle_id_fkey"
+      columns: ["organization_id","vehicle_id"]
+isOneToOne: false
+      referencedRelation: "vehicles"
+      referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "documents_uploaded_by_fkey"
+      columns: ["uploaded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"driver_assignments": {
+                  Row: {
+                    "assigned_by": string | null,"created_at": string,"driver_id": string,"ends_at": string | null,"id": string,"organization_id": string,"starts_at": string,"vehicle_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assigned_by"?: string | null,"created_at"?: string,"driver_id": string,"ends_at"?: string | null,"id"?: string,"organization_id": string,"starts_at"?: string,"vehicle_id": string
+                  }
+                  Update: {
+                    "assigned_by"?: string | null,"created_at"?: string,"driver_id"?: string,"ends_at"?: string | null,"id"?: string,"organization_id"?: string,"starts_at"?: string,"vehicle_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "driver_assignments_organization_id_driver_id_fkey"
+      columns: ["organization_id","driver_id"]
+isOneToOne: false
+      referencedRelation: "drivers"
+      referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "driver_assignments_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "driver_assignments_organization_id_vehicle_id_fkey"
+      columns: ["organization_id","vehicle_id"]
+isOneToOne: false
+      referencedRelation: "vehicles"
+      referencedColumns: ["organization_id","id"]
+    }
+                  ]
+                },"drivers": {
+                  Row: {
+                    "archived_at": string | null,"created_at": string,"email": string | null,"full_name": string,"id": string,"license_expires_on": string | null,"license_number": string | null,"license_state": string | null,"notes": string | null,"organization_id": string,"phone": string | null,"status": Database["public"]['Enums']["driver_status"],"updated_at": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"created_at"?: string,"email"?: string | null,"full_name": string,"id"?: string,"license_expires_on"?: string | null,"license_number"?: string | null,"license_state"?: string | null,"notes"?: string | null,"organization_id": string,"phone"?: string | null,"status"?: Database["public"]['Enums']["driver_status"],"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"created_at"?: string,"email"?: string | null,"full_name"?: string,"id"?: string,"license_expires_on"?: string | null,"license_number"?: string | null,"license_state"?: string | null,"notes"?: string | null,"organization_id"?: string,"phone"?: string | null,"status"?: Database["public"]['Enums']["driver_status"],"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "drivers_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "drivers_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"mileage_logs": {
+                  Row: {
+                    "id": string,"note": string | null,"odometer_miles": number,"organization_id": string,"recorded_at": string,"recorded_by": string,"vehicle_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"note"?: string | null,"odometer_miles": number,"organization_id": string,"recorded_at"?: string,"recorded_by": string,"vehicle_id": string
+                  }
+                  Update: {
+                    "id"?: string,"note"?: string | null,"odometer_miles"?: number,"organization_id"?: string,"recorded_at"?: string,"recorded_by"?: string,"vehicle_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "mileage_logs_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mileage_logs_organization_id_vehicle_id_fkey"
+      columns: ["organization_id","vehicle_id"]
+isOneToOne: false
+      referencedRelation: "vehicles"
+      referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "mileage_logs_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"organization_invitations": {
                   Row: {
                     "accepted_at": string | null,"accepted_by": string | null,"created_at": string,"email": string,"expires_at": string,"id": string,"invited_by": string | null,"organization_id": string,"revoked_at": string | null,"role": Database["public"]['Enums']["member_role"],"token_hash": string,"updated_at": string
@@ -119,14 +247,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "active_organization_id": string | null,"created_at": string,"full_name": string | null,"id": string,"phone": string | null,"preferred_language": string,"updated_at": string
+                    "active_organization_id": string | null,"created_at": string,"email": string | null,"full_name": string | null,"id": string,"phone": string | null,"preferred_language": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "active_organization_id"?: string | null,"created_at"?: string,"full_name"?: string | null,"id": string,"phone"?: string | null,"preferred_language"?: string,"updated_at"?: string
+                    "active_organization_id"?: string | null,"created_at"?: string,"email"?: string | null,"full_name"?: string | null,"id": string,"phone"?: string | null,"preferred_language"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "active_organization_id"?: string | null,"created_at"?: string,"full_name"?: string | null,"id"?: string,"phone"?: string | null,"preferred_language"?: string,"updated_at"?: string
+                    "active_organization_id"?: string | null,"created_at"?: string,"email"?: string | null,"full_name"?: string | null,"id"?: string,"phone"?: string | null,"preferred_language"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -151,21 +279,60 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"vehicles": {
+                  Row: {
+                    "archived_at": string | null,"category": Database["public"]['Enums']["vehicle_category"],"created_at": string,"created_by": string | null,"engine_type": string | null,"id": string,"license_plate": string | null,"license_state": string | null,"make": string,"model": string,"notes": string | null,"odometer_miles": number,"organization_id": string,"status": Database["public"]['Enums']["vehicle_status"],"unit_number": string,"updated_at": string,"vin": string | null,"year": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"category": Database["public"]['Enums']["vehicle_category"],"created_at"?: string,"created_by"?: string | null,"engine_type"?: string | null,"id"?: string,"license_plate"?: string | null,"license_state"?: string | null,"make": string,"model": string,"notes"?: string | null,"odometer_miles"?: number,"organization_id": string,"status"?: Database["public"]['Enums']["vehicle_status"],"unit_number": string,"updated_at"?: string,"vin"?: string | null,"year": number
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"category"?: Database["public"]['Enums']["vehicle_category"],"created_at"?: string,"created_by"?: string | null,"engine_type"?: string | null,"id"?: string,"license_plate"?: string | null,"license_state"?: string | null,"make"?: string,"model"?: string,"notes"?: string | null,"odometer_miles"?: number,"organization_id"?: string,"status"?: Database["public"]['Enums']["vehicle_status"],"unit_number"?: string,"updated_at"?: string,"vin"?: string | null,"year"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "vehicles_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            "create_organization":
+            "accept_invitation":
+{ Args: { "p_token": string }; Returns: string
+                           },
+"accept_my_invitation":
+{ Args: { "p_invitation": string }; Returns: string
+                           },
+"assign_vehicle":
+{ Args: { "p_driver": string,"p_vehicle": string }; Returns: undefined
+                           },
+"create_organization":
 { Args: { "p_address_line1": string,"p_address_line2": string,"p_city": string,"p_contact_email": string,"p_contact_name": string,"p_contact_phone": string,"p_country": string,"p_fleet_size": number,"p_language": string,"p_name": string,"p_postal_code": string,"p_state": string }; Returns: string
+                           },
+"invitation_preview":
+{ Args: { "p_token": string }; Returns: {
+              "email": string,"organization_name": string,"role": Database["public"]['Enums']["member_role"],"status": string
+            }[]
+                           },
+"my_invitations":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "expires_at": string,"id": string,"organization_name": string,"role": Database["public"]['Enums']["member_role"]
+            }[]
                            },
 "rate_limit_hit":
 { Args: { "p_key": string,"p_max": number,"p_window_seconds": number }; Returns: boolean
                            }
           }
           Enums: {
-            "member_role": "owner"|"manager"|"driver"|"accountant"
+            "document_kind": "vehicle_photo"|"registration"|"insurance"|"repair_photo"|"invoice_original"|"receipt"|"other","driver_status": "active"|"inactive","member_role": "owner"|"manager"|"driver"|"accountant","vehicle_category": "semi_truck"|"trailer"|"box_truck"|"commercial_van"|"other","vehicle_status": "active"|"under_repair"|"maintenance_due"|"out_of_service"|"archived"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -285,7 +452,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "member_role": ["owner", "manager", "driver", "accountant"]
+            "document_kind": ["vehicle_photo", "registration", "insurance", "repair_photo", "invoice_original", "receipt", "other"],"driver_status": ["active", "inactive"],"member_role": ["owner", "manager", "driver", "accountant"],"vehicle_category": ["semi_truck", "trailer", "box_truck", "commercial_van", "other"],"vehicle_status": ["active", "under_repair", "maintenance_due", "out_of_service", "archived"]
           }
         }
 } as const

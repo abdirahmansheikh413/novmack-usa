@@ -3,7 +3,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
-type Common = { name: string; label: string; errors?: string[]; hint?: string; className?: string };
+type Common = { name: string; label: string; errors?: string[]; hint?: string; className?: string; /** Keeps ids unique when two forms share a page. */ idPrefix?: string };
 
 /** Accessible label + control + error message, wired with aria-invalid / aria-describedby. */
 export function Field({
@@ -13,9 +13,10 @@ export function Field({
   hint,
   className,
   multiline,
+  idPrefix = "",
   ...props
 }: Common & { multiline?: boolean } & React.InputHTMLAttributes<HTMLInputElement> & React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  const id = `f-${name}`;
+  const id = `f-${idPrefix}${name}`;
   const describedBy = [errors?.length ? `${id}-err` : null, hint ? `${id}-hint` : null].filter(Boolean).join(" ") || undefined;
   const control = {
     id,
@@ -55,9 +56,10 @@ export function SelectField({
   errors,
   options,
   className,
+  idPrefix = "",
   ...props
 }: Common & { options: readonly { value: string; label: string }[] } & React.SelectHTMLAttributes<HTMLSelectElement>) {
-  const id = `f-${name}`;
+  const id = `f-${idPrefix}${name}`;
   return (
     <div className={cn("grid gap-1.5", className)}>
       <Label htmlFor={id} className="text-sm font-medium">

@@ -123,11 +123,11 @@ describe("roles inside an organization", () => {
     expect(data?.role).toBe("manager");
   });
 
-  it("only owners can create invitations", async () => {
+  it("only owners can invite managers (managers may invite drivers, see fleet.test.ts)", async () => {
     const hash = "\\x" + randomBytes(32).toString("hex");
-    const { error: mgr } = await managerA.client.from("organization_invitations").insert({ organization_id: orgA, email: "new@example.test", role: "driver", token_hash: hash, invited_by: managerA.id });
+    const { error: mgr } = await managerA.client.from("organization_invitations").insert({ organization_id: orgA, email: "new@example.test", role: "manager", token_hash: hash, invited_by: managerA.id });
     expect(mgr).not.toBeNull();
-    const { error: own } = await ownerA.client.from("organization_invitations").insert({ organization_id: orgA, email: "new@example.test", role: "driver", token_hash: hash, invited_by: ownerA.id });
+    const { error: own } = await ownerA.client.from("organization_invitations").insert({ organization_id: orgA, email: "new@example.test", role: "manager", token_hash: hash, invited_by: ownerA.id });
     expect(own).toBeNull();
   });
 

@@ -6,13 +6,13 @@ export type NavItem = { href: string; label: string; icon: LucideIcon; capabilit
 /** Desktop sidebar. `milestone` marks sections not built yet; they show a clear placeholder. */
 export const DASHBOARD_NAV: NavItem[] = [
   { href: "/overview", label: "Overview", icon: LayoutDashboard },
-  { href: "/fleet", label: "Fleet", icon: Truck, capability: "vehicles.read", milestone: 2 },
-  { href: "/drivers", label: "Drivers", icon: Users, capability: "drivers.manage", milestone: 2 },
+  { href: "/fleet", label: "Fleet", icon: Truck, capability: "vehicles.read" },
+  { href: "/drivers", label: "Drivers", icon: Users, capability: "drivers.manage" },
   { href: "/repairs", label: "Repairs", icon: Wrench, capability: "repairs.manage", milestone: 3 },
   { href: "/maintenance", label: "Maintenance", icon: CalendarClock, capability: "maintenance.read", milestone: 3 },
   { href: "/invoices", label: "Invoice Cloud", icon: Receipt, capability: "invoices.read", milestone: 4 },
   { href: "/expenses", label: "Expenses", icon: BarChart3, capability: "expenses.read", milestone: 4 },
-  { href: "/documents", label: "Documents", icon: FolderOpen, capability: "documents.read", milestone: 2 },
+  { href: "/documents", label: "Documents", icon: FolderOpen, capability: "documents.read" },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 

@@ -35,7 +35,7 @@ function NavList({ items, collapsed, onNavigate }: { items: Item[]; collapsed?: 
             >
               <Icon className="size-5 shrink-0" aria-hidden />
               <span className={cn("truncate", collapsed && "sr-only")}>{n.label}</span>
-              {n.milestone && !collapsed ? <span className="ml-auto text-[11px] font-normal opacity-60">Soon</span> : null}
+              {n.milestone && !collapsed ? <span className="ml-auto text-[11px] font-normal text-sidebar-foreground/80">Soon</span> : null}
             </Link>
           </li>
         );

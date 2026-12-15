@@ -19,16 +19,13 @@ export async function requireMembership() {
   return { user, membership };
 }
 
-export class ForbiddenError extends Error {
-  constructor(capability: Capability) {
-    super(`Missing permission: ${capability}`);
-    this.name = "ForbiddenError";
-  }
-}
-
-/** Throws if the user's role lacks the capability. RLS enforces the same rule in the database. */
+/**
+ * Sends users whose role lacks the capability to /no-access (pages and Server Actions alike).
+ * A redirect, not a thrown error, because production builds hide error details from error.tsx.
+ * RLS enforces the same rule in the database.
+ */
 export async function requireCapability(capability: Capability) {
   const ctx = await requireMembership();
-  if (!can(ctx.membership.role, capability)) throw new ForbiddenError(capability);
+  if (!can(ctx.membership.role, capability)) redirect("/no-access");
   return ctx;
 }

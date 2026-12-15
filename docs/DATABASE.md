@@ -272,9 +272,10 @@ erDiagram
 ```
 
 ## Key constraints and indexes
-- `vehicles`: unique `(organization_id, unit_number)`; unique `(organization_id, vin)` where not archived; `vin ~ '^[A-HJ-NPR-Z0-9]{17}$'`; `year between 1980 and extract(year from now())+1`; trigram index on unit/VIN/make/model for search.
-- `driver_assignments`: exclusion constraint so a vehicle has at most one open assignment (`ends_at is null`) and a driver at most one open assignment (Phase 1 rule).
-- `mileage_logs`: trigger rejects odometer lower than the vehicle's current value unless entered by a manager with a reason; updates `vehicles.odometer_miles`.
+- `vehicles`: unique `(organization_id, lower(unit_number))` and `(organization_id, vin)` among non-archived vehicles; `vin ~ '^[A-HJ-NPR-Z0-9]{17}$'`; `year between 1960 and current year + 2`; `status = 'archived'` ⇔ `archived_at is not null` (kept in step by a trigger). Search uses `ilike` (a trigram index can be added if fleets grow into the thousands).
+- `driver_assignments`: partial unique index so a vehicle has at most one open assignment (`ends_at is null`). A driver may hold several (a tractor and its trailer). Archiving a vehicle or driver ends its open assignments. Changes go through `public.assign_vehicle()`.
+- `mileage_logs`: trigger rejects a reading lower than the vehicle's current odometer unless entered by an owner/manager with a note; updates `vehicles.odometer_miles`. `recorded_by` must be the caller.
+- `documents`: `path` must start with the organization id; MIME limited to PDF/JPEG/PNG/WebP; ≤ 15 MB; SHA-256 stored. Bucket `documents` is private with no `storage.objects` policies for browser roles.
 - `repair_requests`: trigger `app.enforce_repair_transition()` allows only the transitions in REQUIREMENTS R-REP-1 and writes `repair_activity`. `approved` requires a `repair_approvals` row by an owner/manager.
 - `invoices`: `total_cents = labor_cents + parts_cents + tax_cents + other` check via line items; unique `(organization_id, file_sha256)`; index `(organization_id, vendor_id, invoice_number)` used for soft duplicate warnings.
 - `organization_invitations`: store only `sha256(token)`; partial unique on `(organization_id, email)` where not accepted.
@@ -284,10 +285,13 @@ erDiagram
 - `app.current_org()` → caller's active organization id
 - `app.is_member(org uuid)` → bool
 - `app.has_role(org uuid, roles member_role[])` → bool
-- `app.driver_vehicle_ids()` → vehicles currently assigned to the caller
+- `app.my_vehicle_ids()` / `app.my_driver_ids()` → vehicles and driver records belonging to the caller (M2)
 - `app.shares_org_with(user)` → bool (colleague profile visibility)
 - `public.rate_limit_hit(key, max, window_seconds)` → bool — service role only
 - `public.create_organization(...)` → uuid — verified user with no org; creates org + owner membership atomically
+- `public.assign_vehicle(vehicle, driver|null)` → void — runs as the caller (RLS applies); ends the open assignment and starts a new one (M2)
+- `public.invitation_preview(token)` → org name, role, email, status — callable before sign-in (M2)
+- `public.accept_invitation(token)` / `public.accept_my_invitation(id)` / `public.my_invitations()` — invitation must match the caller's verified email; links a matching driver record (M2)
 
 ## Reporting
 SQL views/functions (`security invoker`, so RLS applies): `app.dashboard_summary(org, from, to, vehicle)`, `app.expense_by_month(...)`, `app.expense_by_vehicle(...)`. All metrics come from these.
@@ -296,7 +300,7 @@ SQL views/functions (`security invoker`, so RLS applies): `app.dashboard_summary
 | File | Milestone | Contents |
 |---|---|---|
 | 20261213000001_foundation.sql | M1 ✅ | extensions (pgcrypto, citext, pg_trgm, btree_gist), enums, `app` helpers, organizations, profiles (+ trigger on auth.users), memberships, invitations, audit_logs, demo_requests, rate_limit, RLS |
-| 0002_fleet.sql | M2 | vehicles, drivers, driver_assignments, mileage_logs, documents, storage buckets + policies |
+| 20261214000001_fleet.sql | M2 ✅ | vehicles, drivers, driver_assignments, mileage_logs, documents, private storage bucket, invitation functions, profile email copy, manager driver-invite policies |
 | 0003_repairs_maintenance.sql | M3 | vendors, repair_*, maintenance_* , transition trigger |
 | 0004_invoices_reporting.sql | M4 | invoices, line items, reporting functions |
 | seed.sql | M4 | dev-only fictional demo org (guarded: aborts unless `app.env = 'development'`) |

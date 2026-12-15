@@ -43,9 +43,20 @@
 - Headers: CSP, HSTS, nosniff, `X-Frame-Options: DENY`, Referrer-Policy, Permissions-Policy; `X-Powered-By` removed.
 - Tests: `tests/db/tenant-isolation.test.ts` (23 cases) and e2e auth tests.
 
+## Implemented in Milestone 2
+- RLS on vehicles, drivers, driver_assignments, mileage_logs, documents. Drivers see only their assigned vehicles, their own driver record and files explicitly shared with them. Accountants read vehicles but not the driver list.
+- Composite foreign keys `(organization_id, id)` so an assignment, mileage entry or document can never point at another organization's vehicle or driver.
+- Uploads: server issues a one-time signed upload URL only after checking role, vehicle and declared type/size; after upload the server re-reads the file, checks its magic bytes and size, deletes it if it fails, and stores its SHA-256. Files open only via `/api/documents/[id]`, which reads the row through RLS and then redirects to a 5-minute signed URL.
+- Invitations: 32 random bytes, only the SHA-256 stored, single use, 7-day expiry, must match the accepting user's verified email; managers may invite drivers only; owners can't be invited.
+- Profile email is a server-maintained copy users can't edit.
+- Role checks in pages and actions redirect to `/no-access` (production builds hide error details, so a thrown error couldn't explain itself).
+- Tests: `tests/db/fleet.test.ts` (34 cases) plus the fleet e2e test, which also checks that a disguised HTML file is refused.
+
 ## Known Phase 1 limits
 - CSP allows inline scripts (`'unsafe-inline'`) because Next's bootstrap needs it without per-request nonces.
 - Local `email_sent` rate limit is raised to 100/h for testing; set production limits in the Supabase dashboard.
 - No MFA (Supabase supports TOTP; recommended for owners in Phase 2).
 - No malware scanning of uploads (type/size/magic-byte checks only).
+- Invitation links are shown once for the inviter to send; there is no email delivery until an email provider is chosen.
+- Archived documents stay in storage (hidden, not deleted), so records survive; there is no hard-delete yet.
 - Privacy Policy and Terms are drafts requiring legal review.

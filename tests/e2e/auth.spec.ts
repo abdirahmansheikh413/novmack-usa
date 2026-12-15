@@ -80,16 +80,16 @@ test("owner registers, verifies email, creates an organization, signs out and ba
   await expect(page).toHaveURL(/\/overview/);
 
   // Unbuilt sections are clearly labelled
-  await page.goto("/fleet");
-  await expect(page.getByText("Arriving in Milestone 2")).toBeVisible();
+  await page.goto("/repairs");
+  await expect(page.getByText("Arriving in Milestone 3")).toBeVisible();
 
   // Profile update persists
   await page.goto("/settings");
-  await page.getByLabel("Phone (optional)").fill("555-010-0199");
+  await page.getByLabel("Phone (optional)", { exact: true }).fill("555-010-0199");
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(page.getByRole("status")).toHaveText("Profile saved.");
   await page.reload();
-  await expect(page.getByLabel("Phone (optional)")).toHaveValue("555-010-0199");
+  await expect(page.getByLabel("Phone (optional)", { exact: true })).toHaveValue("555-010-0199");
 
   // Sign out, then protected pages redirect
   await page.getByRole("button", { name: "Account menu" }).click();
