@@ -3,9 +3,11 @@
 import { useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Camera, Loader2 } from "lucide-react";
-import { requestReceiptUpload, submitReceipt } from "@/app/driver/receipt-actions";
-import { createClient } from "@/lib/supabase/browser";
 import { sha256Hex } from "@/lib/file-hash";
+import { sendItem } from "@/lib/driver-send";
+import { newItem, outboxAvailable, putOutbox } from "@/lib/outbox";
+import { receiptSchema } from "@/lib/validation/invoices";
+import { formToObject, invalid } from "@/lib/forms";
 import { MAX_UPLOAD_BYTES } from "@/lib/fleet";
 import { CATEGORY_LABELS, INVOICE_FILE_ACCEPT, INVOICE_FILE_TYPES, RECEIPT_CATEGORIES } from "@/lib/invoices";
 import type { FormState } from "@/lib/forms";
@@ -13,7 +15,18 @@ import { Field, FormMessage, SelectField } from "@/components/forms/field";
 import { Button } from "@/components/ui/button";
 
 /** Phone-first: take a photo, type the total, send. The office reviews it afterwards. */
-export function ReceiptForm({ vehicles, defaultVehicleId, today }: { vehicles: { id: string; label: string }[]; defaultVehicleId?: string; today: string }) {
+export function ReceiptForm({
+  vehicles,
+  defaultVehicleId,
+  today,
+  outboxUserId,
+}: {
+  vehicles: { id: string; label: string }[];
+  defaultVehicleId?: string;
+  today: string;
+  /** With no signal, the receipt is saved on the phone and sent later. */
+  outboxUserId: string;
+}) {
   const router = useRouter();
   const uid = useId();
   const formRef = useRef<HTMLFormElement>(null);
@@ -40,18 +53,23 @@ export function ReceiptForm({ vehicles, defaultVehicleId, today }: { vehicles: {
     if (!file) return setState({ ok: false, fieldErrors: { photo: ["Add a photo of the receipt"] }, values: Object.fromEntries([...fd.entries()].map(([k, x]) => [k, String(x)])) });
     if (!(INVOICE_FILE_TYPES as readonly string[]).includes(file.type)) return setState({ ok: false, fieldErrors: { photo: ["Use a JPEG, PNG, WebP photo or a PDF."] } });
     if (file.size > MAX_UPLOAD_BYTES) return setState({ ok: false, fieldErrors: { photo: ["Photos must be 15 MB or smaller."] } });
+    const fields = formToObject(fd);
+    // Checked here too, so a receipt saved with no signal is complete.
+    const parsed = receiptSchema.safeParse(fields);
+    if (!parsed.success) return setState(invalid(parsed.error, fields));
     try {
       setBusy("Checking…");
-      const meta = { fileName: file.name.slice(0, 200) || "receipt.jpg", mimeType: file.type as (typeof INVOICE_FILE_TYPES)[number], size: file.size, sha256: await sha256Hex(file) };
-      const ticket = await requestReceiptUpload(fd, meta);
-      if (!ticket.ok) return setState(ticket.state);
-      setBusy("Uploading photo…");
-      const { error } = await createClient().storage.from("documents").uploadToSignedUrl(ticket.path, ticket.token, file, { contentType: file.type });
-      if (error) return setState({ ok: false, message: "The upload failed. Check your signal and try again." });
-      setBusy("Sending…");
-      const done = await submitReceipt(fd, { ...meta, path: ticket.path });
-      if (!done.ok) return setState(done.state);
-      router.push("/driver?receipt=sent");
+      const item = newItem(outboxUserId, "receipt", fields, [{ name: file.name.slice(0, 200) || "receipt.jpg", type: file.type, blob: file }], await sha256Hex(file));
+      item.attempts = 1;
+      item.lastTriedAt = new Date().toISOString();
+      const res = await sendItem(item, setBusy);
+      if (res.result === "sent") return router.push(res.alreadySent ? "/driver?receipt=duplicate" : "/driver?receipt=sent");
+      if (res.result === "rejected") return setState({ ...res.state, values: fields });
+      if (!outboxAvailable()) return setState({ ok: false, message: "No connection. Try again when you have signal.", values: fields });
+      await putOutbox(item);
+      // A full page load: with no signal the phone serves its saved copy of the home screen.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load is needed offline (see above)
+      window.location.assign("/driver?saved=receipt");
     } catch {
       setState({ ok: false, message: "Something went wrong. Please try again." });
     } finally {

@@ -72,6 +72,12 @@
 - Demo seed is local only, uses reserved `.test` addresses, and skips any database that already has organizations.
 - Tests: `tests/db/invoices.test.ts` (20 cases), `tests/unit/invoices.test.ts` (23), `tests/e2e/invoices.spec.ts`.
 
+## Phone app (installable web app)
+- The service worker keeps only the three driver pages and the build files; office pages, API responses and documents are never stored. Saved pages are refreshed from the network whenever possible and deleted on sign-out (the app tells the service worker, and the sign-out response sends `Clear-Site-Data: "cache"`). A sign-out cancels any refresh already in progress.
+- Unsent reports and receipts (text and photos) live in the phone's IndexedDB, tagged with the user who made them. They are only listed or sent while that same user is signed in, and they go through the same server actions, validation, role checks and row-level security as online sends.
+- Retries can't create duplicates: report sends remember progress and look for an already-saved report before trying again; a receipt photo already on file is refused by the server and treated as sent.
+- Limit: on a shared phone, anyone who opens the browser profile can see the last signed-in driver's saved truck page while offline until that driver signs out. Drivers should sign out on shared phones.
+
 ## Known Phase 1 limits
 - CSP allows inline scripts (`'unsafe-inline'`) because Next's bootstrap needs it without per-request nonces.
 - Local `email_sent` rate limit is raised to 100/h for testing; set production limits in the Supabase dashboard.

@@ -11,8 +11,8 @@ import { formToObject, invalid, type FormState } from "@/lib/forms";
 import { ALLOWED_UPLOAD_TYPES } from "@/lib/fleet";
 import { invoiceFileSchema, receiptSchema, type InvoiceFile } from "@/lib/validation/invoices";
 
-export type ReceiptTicket = { ok: true; path: string; token: string } | { ok: false; state: FormState };
-export type ReceiptResult = { ok: true; id: string } | { ok: false; state: FormState };
+export type ReceiptTicket = { ok: true; path: string; token: string } | { ok: false; state: FormState; duplicate?: true };
+export type ReceiptResult = { ok: true; id: string } | { ok: false; state: FormState; duplicate?: true };
 
 const pathRe = /^[0-9a-f-]{36}\/receipts\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(pdf|jpg|png|webp)$/;
 
@@ -37,7 +37,7 @@ export async function requestReceiptUpload(fd: FormData, file: InvoiceFile | nul
   if ("error" in c) return { ok: false, state: c.error! };
   // Drivers can read their own uploads, so a photo already sent is caught before uploading it again.
   const { data: same } = await c.supabase.from("documents").select("id").eq("uploaded_by", c.user.id).eq("kind", "receipt").eq("sha256", c.meta.sha256).limit(1);
-  if (same?.length) return { ok: false, state: { ok: false, message: "You already sent this receipt photo.", values: c.values } };
+  if (same?.length) return { ok: false, duplicate: true, state: { ok: false, message: "You already sent this receipt photo.", values: c.values } };
   if (!(await allow(`receipt:${c.user.id}`, 30, 3600))) return { ok: false, state: { ok: false, message: "Too many receipts in the last hour. Try again later.", values: c.values } };
   const path = `${c.membership.organizationId}/receipts/${c.data.vehicleId}/${randomUUID()}.${ALLOWED_UPLOAD_TYPES[c.meta.mimeType]}`;
   return { ok: true, path, token: await createUploadUrl(path) };
@@ -49,10 +49,10 @@ export async function submitReceipt(fd: FormData, uploaded: InvoiceFile & { path
   if ("error" in c || !prefix || !uploaded.path.startsWith(prefix) || !pathRe.test(uploaded.path)) {
     return { ok: false, state: "error" in c ? c.error! : { ok: false, message: "That upload isn't valid." } };
   }
-  const fail = async (message: string, documentId?: string): Promise<ReceiptResult> => {
+  const fail = async (message: string, documentId?: string, duplicate?: true): Promise<ReceiptResult> => {
     if (documentId) await createAdminClient().from("documents").delete().eq("id", documentId);
     await removeObject(uploaded.path);
-    return { ok: false, state: { ok: false, message, values: c.values } };
+    return { ok: false, duplicate, state: { ok: false, message, values: c.values } };
   };
 
   const checked = await inspectUpload(uploaded.path, c.meta.mimeType);
@@ -90,7 +90,8 @@ export async function submitReceipt(fd: FormData, uploaded: InvoiceFile & { path
   });
   if (error || !id) {
     console.error("submit_receipt failed", error?.code, error?.message);
-    return fail(error?.code === "23505" ? "This receipt was already sent." : "We couldn't send this receipt. Check your connection and try again.", doc.id);
+    if (error?.code === "23505") return fail("This receipt was already sent.", doc.id, true);
+    return fail("We couldn't send this receipt. Check your connection and try again.", doc.id);
   }
   revalidatePath("/driver");
   revalidatePath("/invoices");

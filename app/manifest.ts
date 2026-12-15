@@ -5,9 +5,17 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "NovMack USA",
     short_name: "NovMack",
     description: "Fleet, repair, maintenance and invoice management for commercial trucking.",
-    start_url: "/overview",
+    id: "/",
+    // Drivers land on their truck (saved for offline use); office users are sent on to the dashboard.
+    start_url: "/driver",
     scope: "/",
     display: "standalone",
+    orientation: "portrait",
+    categories: ["business", "productivity"],
+    shortcuts: [
+      { name: "Report a problem", short_name: "Report", url: "/driver/report", icons: [{ src: "/icons/192.png", sizes: "192x192" }] },
+      { name: "Send a receipt", short_name: "Receipt", url: "/driver/receipt", icons: [{ src: "/icons/192.png", sizes: "192x192" }] },
+    ],
     background_color: "#0a1430",
     theme_color: "#0a1430",
     icons: [

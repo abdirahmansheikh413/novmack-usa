@@ -9,7 +9,7 @@ import { ReportForm } from "@/components/repairs/report-form";
 export const metadata: Metadata = { title: "Report a problem" };
 
 export default async function ReportPage({ searchParams }: { searchParams: Promise<{ vehicle?: string }> }) {
-  const { membership } = await requireMembership();
+  const { user, membership } = await requireMembership();
   if (membership.role !== "driver") redirect("/repairs/new");
   const supabase = await createClient();
   const { data: vehicles } = await supabase.from("vehicles").select("id, unit_number, make, model").is("archived_at", null).order("unit_number");
@@ -26,6 +26,7 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
             vehicles={vehicles.map((v) => ({ id: v.id, label: `Unit ${v.unit_number} · ${v.make} ${v.model}` }))}
             defaultVehicleId={vehicle}
             doneHref="/driver/repairs/{id}"
+            outboxUserId={user.id}
           />
         </div>
       ) : (

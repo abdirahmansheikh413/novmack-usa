@@ -61,6 +61,15 @@ Status: **Milestone 4 complete — awaiting review before Milestone 5.**
 - [ ] Reading amounts from the file automatically (OCR): Phase 2
 - [x] Apply the M4 migration to the hosted project (2026-12-15)
 
+## Phone app (installable web app) — between M4 and M5
+- [x] Install help: one-tap Install button where the browser offers it (Android/Chrome/Edge); Share → Add to Home Screen steps on iPhone/iPad Safari; hidden once installed or for 30 days after "Not now"
+- [x] Manifest: opens on the driver's truck (`/driver`), home-screen shortcuts for Report a problem and Send a receipt
+- [x] Driver pages (home, report, receipt) and their files kept on the phone; open with no signal; refreshed whenever online; deleted on sign-out
+- [x] Outbox: reports (with photos) and receipts made with no signal are saved on the phone and sent automatically when back online, in order, without duplicates; "Waiting to send" list with Send now / delete
+- [x] No-signal banner for drivers
+- [ ] Push notifications (e.g. repair approved): Phase 2, needs a push key pair and a sending service
+- [ ] Try on real phones once deployed (needs HTTPS)
+
 ## Milestone 5 — Quality assurance
 - [ ] Auth, permission and cross-tenant tests (DB + HTTP + storage)
 - [ ] Upload validation tests

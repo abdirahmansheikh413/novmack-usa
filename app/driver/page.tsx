@@ -14,6 +14,8 @@ import { formatCents } from "@/lib/money";
 import { MileageForm } from "@/components/fleet/vehicle-controls";
 import { StatusBadge } from "@/components/fleet/status-badge";
 import { logMileage } from "@/app/(dashboard)/fleet/actions";
+import { OutboxList } from "@/components/pwa/outbox";
+import { InstallPrompt } from "@/components/pwa/install-prompt";
 
 export const metadata: Metadata = { title: "My truck" };
 
@@ -39,11 +41,13 @@ export default async function DriverHome({ searchParams }: { searchParams: Promi
           <p className="text-sm text-muted-foreground">{membership.organizationName}</p>
           <h1 className="text-2xl font-extrabold">Hi{user.fullName ? `, ${user.fullName.split(" ")[0]}` : ""}</h1>
         </div>
-        {receipt === "sent" ? (
+        {receipt === "sent" || receipt === "duplicate" ? (
           <p role="status" className="rounded-xl bg-success/12 px-4 py-3 font-medium text-[oklch(0.42_0.12_155)] dark:text-success">
-            Receipt sent. The office will check it.
+            {receipt === "sent" ? "Receipt sent. The office will check it." : "That receipt photo was already sent, so it wasn't sent again."}
           </p>
         ) : null}
+        <OutboxList userId={user.id} />
+        <InstallPrompt />
 
         {vehicles?.length ? (
           vehicles.map((v) => {

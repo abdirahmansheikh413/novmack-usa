@@ -10,7 +10,7 @@ import { ReceiptForm } from "@/components/receipts/receipt-form";
 export const metadata: Metadata = { title: "Send a receipt" };
 
 export default async function ReceiptPage({ searchParams }: { searchParams: Promise<{ vehicle?: string }> }) {
-  const { membership } = await requireMembership();
+  const { user, membership } = await requireMembership();
   if (membership.role !== "driver") redirect("/invoices/new");
   const supabase = await createClient();
   // Row-level security: only vehicles assigned to this driver.
@@ -27,7 +27,7 @@ export default async function ReceiptPage({ searchParams }: { searchParams: Prom
       </div>
       {vehicles?.length ? (
         <div className="rounded-2xl border bg-card p-5">
-          <ReceiptForm vehicles={vehicles.map((v) => ({ id: v.id, label: `Unit ${v.unit_number} · ${v.make} ${v.model}` }))} defaultVehicleId={vehicle} today={todayISO()} />
+          <ReceiptForm vehicles={vehicles.map((v) => ({ id: v.id, label: `Unit ${v.unit_number} · ${v.make} ${v.model}` }))} defaultVehicleId={vehicle} today={todayISO()} outboxUserId={user.id} />
         </div>
       ) : (
         <p className="rounded-2xl border border-dashed bg-card p-6 text-center text-muted-foreground">You need an assigned vehicle to send receipts. Ask your fleet manager.</p>

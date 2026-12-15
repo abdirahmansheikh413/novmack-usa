@@ -5,5 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 export async function POST(request: NextRequest) {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  return NextResponse.redirect(new URL("/login", request.nextUrl.origin), { status: 303 });
+  const res = NextResponse.redirect(new URL("/login", request.nextUrl.origin), { status: 303 });
+  // Also drop any pages the app saved on this device (Chrome/Edge/Firefox; the app clears them itself too).
+  res.headers.set("Clear-Site-Data", '"cache"');
+  return res;
 }

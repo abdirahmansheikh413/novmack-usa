@@ -93,6 +93,17 @@ TypeScript: **5.x** (decided in M1). `create-next-app` 16.5 pins `typescript ^5`
 | **Chart colours are fixed per category** (`--series-1..6`, checked for colour-blind separation in light and dark) with a table view | Colour follows the category, never its rank; the table covers anyone who can't use the chart. |
 | **Automatic reading of amounts is not built** | Marked as Phase 2 on the form; amounts are typed in. |
 
+## Decisions made for the phone app
+
+| Decision | Why |
+|---|---|
+| **Installable web app (PWA), not an app-store app** | Free, no store review, one codebase, updates instantly. A store wrapper (Capacitor) or native app can come later if needed. |
+| **Only driver pages work offline** | Drivers are the ones out of signal. Office users are at a desk; caching their pages would mean storing more private data on devices for little gain. |
+| **Network first, saved copy as fallback** | Drivers always see fresh data when they have signal; the copy only covers no-signal moments. |
+| **Outbox in IndexedDB, replayed through the same Server Actions** | No second API to secure; offline sends get exactly the same checks as online ones. |
+| **Progress saved on each item** | A send that drops halfway resumes instead of filing a second report or receipt. |
+| **No library for the service worker or IndexedDB** | The worker is ~100 lines and easy to read; fewer dependencies to keep updated. |
+
 ## Local environment (this Mac)
 
 Present: Node 24, npm 11, git, Docker, gh.
