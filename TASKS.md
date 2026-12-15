@@ -59,7 +59,7 @@ Status: **Milestone 4 complete — awaiting review before Milestone 5.**
 - [x] Vehicle Invoices tab; invoices section on repairs
 - [x] Dev seed: 10 vehicles, 6 drivers, 5 repairs, 15 invoices (13 + 2 receipts), 8 maintenance records, 3 vendors, 4 demo logins
 - [ ] Reading amounts from the file automatically (OCR): Phase 2
-- [ ] Apply the M4 migration to the hosted project (needs owner approval)
+- [x] Apply the M4 migration to the hosted project (2026-12-15)
 
 ## Milestone 5 — Quality assurance
 - [ ] Auth, permission and cross-tenant tests (DB + HTTP + storage)

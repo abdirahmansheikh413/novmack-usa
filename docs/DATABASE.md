@@ -321,5 +321,5 @@ erDiagram
 | 20261213000001_foundation.sql | M1 ✅ | extensions (pgcrypto, citext, pg_trgm, btree_gist), enums, `app` helpers, organizations, profiles (+ trigger on auth.users), memberships, invitations, audit_logs, demo_requests, rate_limit, RLS |
 | 20261214000001_fleet.sql | M2 ✅ | vehicles, drivers, driver_assignments, mileage_logs, documents, private storage bucket, invitation functions, profile email copy, manager driver-invite policies |
 | 20261215000001_repairs_maintenance.sql | M3 ✅ | vendors, repair_requests, repair_approvals, repair_activity, maintenance_schedules (generated next-due columns), maintenance_records, `documents.repair_request_id`, workflow triggers, driver RPCs |
-| 20261215000002_invoices_expenses.sql | M4 ✅ (local) | invoices, invoice_line_items, expense enums, invoice/receipt document policies, `save_invoice`, `submit_receipt`, `my_receipts`, `expense_rollup` |
+| 20261215000002_invoices_expenses.sql | M4 ✅ | invoices, invoice_line_items, expense enums, invoice/receipt document policies, `save_invoice`, `submit_receipt`, `my_receipts`, `expense_rollup` |
 | seed.sql | M4 ✅ | dev-only fictional demo org; runs on `supabase db reset` only and skips any database that already has organizations |

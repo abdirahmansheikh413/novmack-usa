@@ -38,7 +38,7 @@ Project `novmack-usa`, ref `jvvugughqxdojtvqbwgj`, region `us-east-1`, URL `http
 Register → verify email → create organization → add a vehicle → upload a PDF → open it.
 
 ## Milestone 4 migration
-`20261215000002_invoices_expenses.sql` is applied locally only. Apply it to the hosted project (with approval) before deploying the M4 code, or Invoice Cloud and Expenses will error.
+`20261215000002_invoices_expenses.sql` was applied to the hosted project on 2026-12-15 (as `invoices_expenses`), before the M4 code was deployed. Security advisor: the only new findings are `submit_receipt` and `my_receipts` being callable by signed-in users, which is intended (driver RPCs that check role and vehicle assignment).
 
 ## Not done yet
 - Custom domain, custom SMTP, Supabase backups/PITR plan (free tier: daily backups only, projects pause after a week of inactivity).
