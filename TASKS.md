@@ -80,6 +80,13 @@ Status: **Milestone 4 complete — awaiting review before Milestone 5.**
 - [x] Load the demo company on the live database (2026-12-17)
 - [ ] Add `SUPABASE_SERVICE_ROLE_KEY` and `DEMO_MODE=on` in Vercel (owner)
 
+## Role home pages
+- [x] Owner: approvals (approve from the home page), spending, owed to shops, availability, most expensive vehicles, activity
+- [x] Owner with no fleet manager also gets new reports and maintenance due
+- [x] Manager: new reports, open repairs with shop, maintenance due, trucks not working or without a driver, approvals
+- [x] Accountant: receipts to review, invoices to pay (overdue first), this month vs last by category, Add invoice and CSV export
+- [x] Sidebar ordered by role (views only; permissions unchanged)
+
 ## Milestone 5 — Quality assurance
 - [ ] Auth, permission and cross-tenant tests (DB + HTTP + storage)
 - [ ] Upload validation tests

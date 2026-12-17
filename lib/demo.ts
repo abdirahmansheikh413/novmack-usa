@@ -11,7 +11,7 @@ export type DemoRole = (typeof DEMO_ROLES)[number];
 export const DEMO_ACCOUNTS: Record<DemoRole, { email: string; label: string; landing: string; blurb: string }> = {
   owner: { email: "owner@demo.novmack.test", label: "Fleet owner", landing: "/overview", blurb: "Everything: spending, approvals, the whole fleet." },
   manager: { email: "manager@demo.novmack.test", label: "Fleet manager", landing: "/overview", blurb: "Day-to-day vehicles, drivers, repairs and maintenance." },
-  accountant: { email: "accountant@demo.novmack.test", label: "Accountant", landing: "/invoices", blurb: "Invoices, driver receipts and expense reports." },
+  accountant: { email: "accountant@demo.novmack.test", label: "Accountant", landing: "/overview", blurb: "Invoices, driver receipts and expense reports." },
   driver: { email: "driver@demo.novmack.test", label: "Driver", landing: "/driver", blurb: "The phone app: report a problem, send a receipt." },
 };
 

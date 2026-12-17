@@ -171,7 +171,7 @@ test("accountant files an invoice with its PDF; duplicates are caught; driver se
   const o = await (await browser.newContext()).newPage();
   await login(o, owner.email);
   await expect(o.getByRole("heading", { name: "Spending" })).toBeVisible();
-  await expect(o.getByRole("link", { name: "$1,222.67" })).toBeVisible(); // 804.37 + 418.30
+  await expect(o.getByRole("region", { name: "Spending" }).getByRole("link", { name: "$1,222.67" }).first()).toBeVisible(); // 804.37 + 418.30
   await o.goto("/expenses");
   await expect(o.getByText("$1,222.67").first()).toBeVisible();
   await expect(o.getByRole("link", { name: /Unit INV-7/ })).toBeVisible();
