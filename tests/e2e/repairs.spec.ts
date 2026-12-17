@@ -87,7 +87,7 @@ test("driver reports a problem with a photo from a phone; owner approves and com
   const desk = await browser.newContext();
   const o = await desk.newPage();
   await login(o, owner.email);
-  await expect(o.getByRole("heading", { name: "Open repairs" })).toBeVisible();
+  await expect(o.getByRole("heading", { name: "New reports to review" })).toBeVisible();
   await expect(o.getByRole("link", { name: /Unit T-42 · Air leak at rear brake/ })).toBeVisible();
   await expect(o.getByText(/Luis Ortega reported a problem on Unit T-42/)).toBeVisible();
   await o.goto("/repairs");

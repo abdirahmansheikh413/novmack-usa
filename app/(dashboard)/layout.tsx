@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { requireMembership } from "@/lib/auth/guards";
 import { can, ROLE_LABELS } from "@/lib/auth/permissions";
 import { DASHBOARD_NAV } from "@/lib/navigation";
+import { orderNav } from "@/lib/role-home";
 import { MobileNav, Sidebar } from "@/components/dashboard/sidebar";
 import { UserMenu } from "@/components/dashboard/user-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -12,7 +13,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const { user, membership } = await requireMembership();
   // Navigation adapts to the role. Hiding links is convenience only; pages and RLS enforce access.
   const collapsed = (await cookies()).get("nm.sidebar")?.value === "collapsed";
-  const items = DASHBOARD_NAV.filter((n) => !n.capability || can(membership.role, n.capability)).map(({ href, label, milestone }) => ({ href, label, milestone }));
+  // Each role's main tools come first (lib/role-home.ts).
+  const items = orderNav(DASHBOARD_NAV.filter((n) => !n.capability || can(membership.role, n.capability)), membership.role).map(({ href, label, milestone }) => ({ href, label, milestone }));
   return (
     <div className="flex min-h-dvh bg-muted/50">
       <Sidebar items={items} orgName={membership.organizationName} initialCollapsed={collapsed} />

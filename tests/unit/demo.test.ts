@@ -16,6 +16,6 @@ describe("demo mode", () => {
   it("uses only reserved .test addresses and lands each role on its home page", () => {
     for (const r of DEMO_ROLES) expect(DEMO_ACCOUNTS[r].email).toMatch(/@demo\.novmack\.test$/);
     expect(DEMO_ACCOUNTS.driver.landing).toBe("/driver");
-    expect(DEMO_ACCOUNTS.accountant.landing).toBe("/invoices");
+    expect(DEMO_ACCOUNTS.accountant.landing).toBe("/overview");
   });
 });

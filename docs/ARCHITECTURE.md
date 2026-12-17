@@ -150,3 +150,17 @@ Deviation: `onboarding/` sits outside `(dashboard)` because a signed-in user wit
 - `vendors.kind` already distinguishes repair shop / parts supplier for a future marketplace.
 - `profiles.preferred_language` stored now; translations later.
 - No billing tables; Stripe will attach to `organizations` in its own phase.
+
+## Role home pages
+
+`/overview` renders a different home for each office role (`components/overview/*-home.tsx`); drivers
+are sent to `/driver`. They are views only: capabilities in `lib/auth/permissions.ts` and RLS still
+decide access, and the queries in `lib/services/overview.ts` run as the signed-in user. Pure logic
+(month windows, due buckets, sidebar order) lives in `lib/role-home.ts` and is unit tested.
+
+| Decision | Why |
+|---|---|
+| Spending compares this month so far with the same days of last month | A full last month against a partial current month always looks like a drop early in the month |
+| Owner approves a repair for its estimate from the home page; sending back goes to the repair page | Approve is one click; sending back needs a written reason |
+| An owner with no fleet manager also gets the manager's to-do lists | In small fleets the owner does the day-to-day work |
+| Trailers are left out of "No driver assigned" | Trailers aren't assigned to drivers |
