@@ -1,5 +1,6 @@
 "use server";
 
+import { DEMO_OFF, isDemoOrg } from "@/lib/demo";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -38,6 +39,7 @@ export async function requestRepairPhoto(raw: Input): Promise<PhotoTicket> {
   const repair = await findRepair(parsed.data.repairId);
   if (!repair) return { ok: false, error: "Repair not found." };
   if (repair.status === "completed" || repair.status === "cancelled") return { ok: false, error: "This repair is closed." };
+  if (isDemoOrg(repair.membership.organizationId)) return { ok: false, error: DEMO_OFF.upload };
   if (!(await allow(`upload:${repair.user.id}`, 60, 3600))) return { ok: false, error: "Too many uploads in the last hour. Try again later." };
   const path = repairPath(repair.membership.organizationId, repair.id, parsed.data.mimeType);
   return { ok: true, path, token: await createUploadUrl(path) };

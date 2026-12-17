@@ -40,6 +40,30 @@ Register → verify email → create organization → add a vehicle → upload a
 ## Milestone 4 migration
 `20261215000002_invoices_expenses.sql` was applied to the hosted project on 2026-12-15 (as `invoices_expenses`), before the M4 code was deployed. Security advisor: the only new findings are `submit_receipt` and `my_receipts` being callable by signed-in users, which is intended (driver RPCs that check role and vehicle assignment).
 
+## Live demo for clients (on / reset / off)
+
+The demo is a fictional company ("Demo Fleet (fictional)") that visitors open from **Try the demo**
+(`/try`), choosing owner, manager, accountant or driver. No passwords: the server signs them in.
+Needs `SUPABASE_SERVICE_ROLE_KEY` set in Vercel.
+
+**Turn on**
+1. Supabase dashboard → SQL Editor → paste and run `supabase/demo/demo_company.sql`.
+   It only adds the demo company and skips itself if it's already there.
+2. Vercel → Settings → Environment Variables → add `DEMO_MODE` = `on` (Production) → redeploy.
+
+**Reset** (after visitors have changed things): run `supabase/demo/remove_demo.sql`, then
+`supabase/demo/demo_company.sql`. No redeploy needed.
+
+**Turn off**
+1. Vercel: delete `DEMO_MODE` (or set it to `off`) → redeploy. The Try the demo link disappears,
+   new demo sign-ins are refused, and anyone still signed in to the demo is sent to "Your demo
+   session has ended" on their next page.
+2. Supabase SQL Editor: run `supabase/demo/remove_demo.sql` to delete the demo company and its
+   logins. Until then the demo rows stay in the database, unused.
+
+Requires migration `20261217000001_audit_deleted_org.sql` on the live database (removing a company
+failed before it).
+
 ## Not done yet
 - Custom domain, custom SMTP, Supabase backups/PITR plan (free tier: daily backups only, projects pause after a week of inactivity).
-- Demo seed data is local-only and is never applied to the hosted project.
+- `supabase/seed.sql` (the local demo password) is local-only and is never applied to the hosted project. The live demo uses `supabase/demo/` instead (see above).

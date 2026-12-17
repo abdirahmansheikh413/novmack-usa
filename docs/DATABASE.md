@@ -322,4 +322,7 @@ erDiagram
 | 20261214000001_fleet.sql | M2 ✅ | vehicles, drivers, driver_assignments, mileage_logs, documents, private storage bucket, invitation functions, profile email copy, manager driver-invite policies |
 | 20261215000001_repairs_maintenance.sql | M3 ✅ | vendors, repair_requests, repair_approvals, repair_activity, maintenance_schedules (generated next-due columns), maintenance_records, `documents.repair_request_id`, workflow triggers, driver RPCs |
 | 20261215000002_invoices_expenses.sql | M4 ✅ | invoices, invoice_line_items, expense enums, invoice/receipt document policies, `save_invoice`, `submit_receipt`, `my_receipts`, `expense_rollup` |
-| seed.sql | M4 ✅ | dev-only fictional demo org; runs on `supabase db reset` only and skips any database that already has organizations |
+| demo/demo_company.sql | ✅ | fictional demo org with fixed ids and random-password logins; safe on the live database; runs first on `supabase db reset` |
+| demo/remove_demo.sql | ✅ | deletes the demo org, everything in it and its logins; keeps real companies |
+| seed.sql | ✅ | local only: sets the published demo password; skips any database with a real company |
+| 20261217000001_audit_deleted_org | ✅ | audit trigger skips orgs being deleted, so deleting an organization works |

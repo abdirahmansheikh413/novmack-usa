@@ -26,7 +26,7 @@ npm run db:types       # regenerate types/database.ts from local schema
 ## Rules
 - **Tenant isolation is non-negotiable.** Every business table has `organization_id`, RLS enabled, and policies using `app.is_member()` / `app.has_role()`. A new table without RLS fails review.
 - **Authorize twice.** RLS in the database *and* a role check in the server action/route (`lib/auth/guards.ts`). Never rely on hiding UI.
-- **Service-role key is server-only.** Only `lib/supabase/admin.ts` may read `SUPABASE_SERVICE_ROLE_KEY`; it imports `server-only`. Use it only for invitations, seed and audit writes that RLS cannot express.
+- **Service-role key is server-only.** Only `lib/supabase/admin.ts` may read `SUPABASE_SERVICE_ROLE_KEY`; it imports `server-only`. Use it only for invitations, seed, demo sign-in and audit writes that RLS cannot express.
 - **Validate every input with Zod** at the boundary (server actions, route handlers). Schemas live in `lib/validation/`, shared with forms.
 - **Money is integer cents** (`bigint` in Postgres, `number` in TS, formatted only at display). Never floats for currency.
 - **Mutations go through `lib/services/*`**, which write the matching `audit_logs` / `repair_activity` row in the same call.
@@ -34,7 +34,7 @@ npm run db:types       # regenerate types/database.ts from local schema
 - **Migrations are append-only.** Never edit an applied migration; add a new one. Archive (`archived_at`) instead of deleting business records.
 - **No secrets in code or git.** `.env.local` is gitignored; `.env.example` lists every variable with no values.
 - **No fake integrations.** Anything not built shows a clear "Not available in Phase 1" state.
-- Demo data comes only from `supabase/seed.sql` (dev) and is labelled as demo.
+- Demo data comes only from `supabase/demo/demo_company.sql` (fixed ids, random passwords, safe on the live database) plus `supabase/seed.sql` (local password only), and is labelled as demo. Demo visitors can't upload or invite (`lib/demo.ts`).
 
 ## Code style
 - Server Components by default; `"use client"` only where interaction needs it.

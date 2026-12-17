@@ -17,7 +17,7 @@ export const NAV = [
   { href: "/contact", label: "Contact" },
 ];
 
-export function SiteHeader() {
+export function SiteHeader({ demo = false }: { demo?: boolean }) {
   const path = usePathname();
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-navy-950 text-white">
@@ -40,6 +40,11 @@ export function SiteHeader() {
         </nav>
         <div className="ml-auto flex items-center gap-2">
           <ThemeToggle className="text-white hover:bg-white/10 hover:text-white" />
+          {demo && (
+            <Link href="/try" className="hidden rounded-md px-3 py-2 text-sm font-medium text-white/85 hover:text-white md:block">
+              Try the demo
+            </Link>
+          )}
           <Link href="/login" className="hidden rounded-md px-3 py-2 text-sm font-medium text-white/85 hover:text-white sm:block">
             Log in
           </Link>
@@ -55,7 +60,7 @@ export function SiteHeader() {
             <SheetContent side="right" className="w-80">
               <SheetTitle className="px-4 pt-4">Menu</SheetTitle>
               <nav aria-label="Mobile" className="grid gap-1 p-4">
-                {[...NAV, { href: "/login", label: "Log in" }, { href: "/register", label: "Create account" }].map((n) => (
+                {[...NAV, ...(demo ? [{ href: "/try", label: "Try the demo" }] : []), { href: "/login", label: "Log in" }, { href: "/register", label: "Create account" }].map((n) => (
                   <Link key={n.href} href={n.href} className="rounded-md px-3 py-3 text-base font-medium hover:bg-muted">
                     {n.label}
                   </Link>

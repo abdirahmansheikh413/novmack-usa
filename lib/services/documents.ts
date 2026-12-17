@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, randomUUID } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ALLOWED_UPLOAD_TYPES, MAX_UPLOAD_BYTES, type UploadMime } from "@/lib/fleet";
+import { DEMO_ORG_ID } from "@/lib/demo";
 
 export const BUCKET = "documents";
 export const SIGNED_URL_SECONDS = 300;
@@ -27,6 +28,8 @@ export function sniffMime(bytes: Uint8Array): UploadMime | null {
 }
 
 export async function createUploadUrl(path: string) {
+  // Callers turn uploads away in the demo with a friendly message; this is the backstop.
+  if (path.startsWith(`${DEMO_ORG_ID}/`)) throw new Error("Uploads are turned off in the demo");
   const admin = createAdminClient();
   const { data, error } = await admin.storage.from(BUCKET).createSignedUploadUrl(path);
   if (error || !data) throw new Error("Couldn't prepare the upload");

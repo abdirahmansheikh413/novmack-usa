@@ -1,5 +1,6 @@
 "use server";
 
+import { DEMO_OFF, isDemoOrg } from "@/lib/demo";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -16,6 +17,7 @@ export async function createInvite(_prev: InviteState, fd: FormData): Promise<In
   const values = formToObject(fd);
   const parsed = inviteSchema.safeParse(values);
   if (!parsed.success) return invalid(parsed.error, values);
+  if (isDemoOrg(membership.organizationId)) return { ok: false, message: DEMO_OFF.invite, values };
   if (!(await allow(`invite:${user.id}`, 30, 3600))) return { ok: false, message: "Too many invitations in the last hour. Try again later.", values };
 
   const result = await createInvitation(membership.organizationId, user.id, parsed.data.email, parsed.data.role);

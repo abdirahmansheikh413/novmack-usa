@@ -1,5 +1,6 @@
 "use server";
 
+import { DEMO_OFF, isDemoOrg } from "@/lib/demo";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -16,6 +17,7 @@ export async function requestUpload(input: Request): Promise<UploadTicket> {
   const { user, membership } = await requireCapability("vehicles.write");
   const parsed = uploadRequestSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "That file can't be uploaded." };
+  if (isDemoOrg(membership.organizationId)) return { ok: false, error: DEMO_OFF.upload };
   if (!(await allow(`upload:${user.id}`, 60, 3600))) return { ok: false, error: "Too many uploads in the last hour. Try again later." };
 
   const supabase = await createClient();
