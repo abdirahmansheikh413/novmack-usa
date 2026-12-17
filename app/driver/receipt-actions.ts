@@ -1,5 +1,6 @@
 "use server";
 
+import { DEMO_OFF, isDemoOrg } from "@/lib/demo";
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
@@ -35,6 +36,7 @@ async function check(fd: FormData, file: InvoiceFile | null) {
 export async function requestReceiptUpload(fd: FormData, file: InvoiceFile | null): Promise<ReceiptTicket> {
   const c = await check(fd, file);
   if ("error" in c) return { ok: false, state: c.error! };
+  if (isDemoOrg(c.membership.organizationId)) return { ok: false, state: { ok: false, message: DEMO_OFF.upload, values: c.values } };
   // Drivers can read their own uploads, so a photo already sent is caught before uploading it again.
   const { data: same } = await c.supabase.from("documents").select("id").eq("uploaded_by", c.user.id).eq("kind", "receipt").eq("sha256", c.meta.sha256).limit(1);
   if (same?.length) return { ok: false, duplicate: true, state: { ok: false, message: "You already sent this receipt photo.", values: c.values } };

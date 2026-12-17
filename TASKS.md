@@ -70,6 +70,16 @@ Status: **Milestone 4 complete — awaiting review before Milestone 5.**
 - [ ] Push notifications (e.g. repair approved): Phase 2, needs a push key pair and a sending service
 - [ ] Try on real phones once deployed (needs HTTPS)
 
+## Live demo for clients
+- [x] `/try` page: sign in as owner, manager, accountant or driver of the fictional demo company, no password
+- [x] On/off with `DEMO_MODE` in Vercel; demo sessions end when it's off
+- [x] Uploads and invitations off in the demo; banner on every signed-in demo page
+- [x] `supabase/demo/demo_company.sql` and `remove_demo.sql` (load, reset, remove)
+- [x] Fix: deleting an organization failed (audit trigger)
+- [x] Apply migration `20261217000001_audit_deleted_org` to the live database (2026-12-17)
+- [x] Load the demo company on the live database (2026-12-17)
+- [ ] Add `SUPABASE_SERVICE_ROLE_KEY` and `DEMO_MODE=on` in Vercel (owner)
+
 ## Milestone 5 — Quality assurance
 - [ ] Auth, permission and cross-tenant tests (DB + HTTP + storage)
 - [ ] Upload validation tests

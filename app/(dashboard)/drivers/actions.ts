@@ -1,5 +1,6 @@
 "use server";
 
+import { DEMO_OFF, isDemoOrg } from "@/lib/demo";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -80,6 +81,7 @@ export type DriverInviteState = { ok: boolean; message?: string; link?: string }
 /** Invites this driver to the app using the email on their record. */
 export async function inviteDriver(id: string, _prev: DriverInviteState): Promise<DriverInviteState> {
   const { user, membership } = await requireCapability("drivers.manage");
+  if (isDemoOrg(membership.organizationId)) return { ok: false, message: DEMO_OFF.invite };
   if (!(await allow(`invite:${user.id}`, 30, 3600))) return { ok: false, message: "Too many invitations in the last hour. Try again later." };
   const supabase = await createClient();
   const { data: driver } = await supabase.from("drivers").select("email, user_id").eq("id", uuid.parse(id)).maybeSingle();

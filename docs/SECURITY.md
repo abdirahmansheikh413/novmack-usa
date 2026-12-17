@@ -69,7 +69,7 @@
 - A trigger keeps the creator, submitter, kind and attached file immutable, records who reviewed a receipt, and checks a linked repair/maintenance record is for the same vehicle.
 - Uploads: PDF/JPEG/PNG/WebP, magic bytes checked, 15 MB, rate limited (60/h per user for invoices, 30/h for receipts). Files that fail any check, or whose invoice fails to save, are removed.
 - CSV exports require the right role (404 otherwise) and neutralise spreadsheet formulas (`=`, `+`, `-`, `@` prefixes).
-- Demo seed is local only, uses reserved `.test` addresses, and skips any database that already has organizations.
+- Demo data uses reserved `.test` addresses. The local password (`seed.sql`) is only set on a database with no real companies.
 - Tests: `tests/db/invoices.test.ts` (20 cases), `tests/unit/invoices.test.ts` (23), `tests/e2e/invoices.spec.ts`.
 
 ## Phone app (installable web app)
@@ -77,6 +77,13 @@
 - Unsent reports and receipts (text and photos) live in the phone's IndexedDB, tagged with the user who made them. They are only listed or sent while that same user is signed in, and they go through the same server actions, validation, role checks and row-level security as online sends.
 - Retries can't create duplicates: report sends remember progress and look for an already-saved report before trying again; a receipt photo already on file is refused by the server and treated as sent.
 - Limit: on a shared phone, anyone who opens the browser profile can see the last signed-in driver's saved truck page while offline until that driver signs out. Drivers should sign out on shared phones.
+
+## Live demo
+- Off unless `DEMO_MODE=on` on the server. When off, demo sessions are refused by `requireMembership` and `routeMembership`.
+- Demo logins have random passwords nobody knows. `/try` signs visitors in on the server: the service-role key creates a one-time sign-in token and the server redeems it straight away. Nothing is emailed and the token never reaches the browser. Rate limited to 30 sign-ins per IP per hour.
+- The demo company is an ordinary tenant, so RLS keeps visitors out of real companies' data.
+- In the demo company, uploads are refused (each upload action, plus a backstop in `createUploadUrl`) and invitations are refused in the server actions.
+- Limits: visitors share one company and can change or delete its sample data (reset fixes it). A determined visitor could call the Supabase API directly with their session to create an invitation row or change the demo login's own password/email; turning demo mode off blocks the site for them anyway, and `remove_demo.sql` deletes the logins. Run it when a demo period ends.
 
 ## Known Phase 1 limits
 - CSP allows inline scripts (`'unsafe-inline'`) because Next's bootstrap needs it without per-request nonces.

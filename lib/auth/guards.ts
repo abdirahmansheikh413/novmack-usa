@@ -2,6 +2,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { can, type Capability } from "./permissions";
 import { getMembership, getSessionUser } from "./session";
+import { demoEnabled, isDemoOrg } from "@/lib/demo";
 
 /** Signed-in and verified, else redirect. Use at the top of protected pages and every Server Action. */
 export async function requireUser() {
@@ -16,6 +17,8 @@ export async function requireMembership() {
   const user = await requireUser();
   const membership = await getMembership();
   if (!membership) redirect("/onboarding");
+  // Demo sessions stop working as soon as demo mode is switched off.
+  if (isDemoOrg(membership.organizationId) && !demoEnabled()) redirect("/try?closed=1");
   return { user, membership };
 }
 

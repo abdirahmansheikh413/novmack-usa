@@ -1,5 +1,6 @@
 "use server";
 
+import { DEMO_OFF, isDemoOrg } from "@/lib/demo";
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -93,6 +94,7 @@ export async function prepareInvoice(invoiceId: string | null, fd: FormData, fil
   if (dup && "warn" in dup && !parsed.data.confirmDuplicate) return { ok: true, warning: dup.warn };
 
   if (!meta) return { ok: true };
+  if (isDemoOrg(org)) return { ok: false, state: { ok: false, message: DEMO_OFF.upload, values } };
   if (!(await allow(`upload:${user.id}`, 60, 3600))) return { ok: false, state: { ok: false, message: "Too many uploads in the last hour. Try again later.", values } };
   const path = `${org}/invoices/${randomUUID()}.${ALLOWED_UPLOAD_TYPES[meta.mimeType]}`;
   return { ok: true, upload: { path, token: await createUploadUrl(path) } };
