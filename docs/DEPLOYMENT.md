@@ -10,8 +10,8 @@ Project `novmack-usa`, ref `jvvugughqxdojtvqbwgj`, region `us-east-1`, URL `http
    repair the history before using `supabase db push`). Security advisor findings reviewed: all intentional
    (server-only tables without policies; invitation/onboarding RPCs that check the caller themselves).
 2. **Authentication → URL configuration**
-   - Site URL: your Vercel production URL, e.g. `https://novmack-usa.vercel.app`
-   - Redirect URLs: `https://novmack-usa.vercel.app/**` and `https://*-abdirahmansheikh413s-projects.vercel.app/**` (preview deployments, adjust to your Vercel team slug)
+   - Site URL: your Vercel production URL, e.g. `https://abdirahman-usa.vercel.app`
+   - Redirect URLs: `https://abdirahman-usa.vercel.app/**` and `https://*-abdirahmansheikh413s-projects.vercel.app/**` (preview deployments, adjust to your Vercel team slug)
 3. **Authentication → Providers → Email**: confirm email ON; secure password change ON.
 4. **Authentication → Policies (password)**: minimum length 10, require letters and digits.
 5. **Authentication → Email templates**: replace the *Confirm signup* and *Reset password* bodies with
@@ -25,7 +25,7 @@ Project `novmack-usa`, ref `jvvugughqxdojtvqbwgj`, region `us-east-1`, URL `http
 | `NEXT_PUBLIC_SUPABASE_URL` | Project URL | public |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | publishable key (`sb_publishable_…`) | public, protected by RLS |
 | `SUPABASE_SERVICE_ROLE_KEY` | secret key (`sb_secret_…`) from Supabase → Project Settings → API Keys | **server only. Paste it into Vercel yourself; never commit or share it** |
-| `NEXT_PUBLIC_SITE_URL` | `https://novmack-usa.vercel.app` | used in email links and metadata |
+| `NEXT_PUBLIC_SITE_URL` | `https://abdirahman-usa.vercel.app` | used in email links and metadata |
 
 `NEXT_PUBLIC_*` values are baked in at build time: redeploy after changing them.
 
@@ -67,3 +67,7 @@ failed before it).
 ## Not done yet
 - Custom domain, custom SMTP, Supabase backups/PITR plan (free tier: daily backups only, projects pause after a week of inactivity).
 - `supabase/seed.sql` (the local demo password) is local-only and is never applied to the hosted project. The live demo uses `supabase/demo/` instead (see above).
+
+## Web address
+
+Production is `https://abdirahman-usa.vercel.app`. The original address, `novmack-usa.vercel.app`, is kept in Vercel → Domains as a 307 redirect to it, so older links keep working.
