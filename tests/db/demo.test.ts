@@ -6,7 +6,7 @@ import { DEMO_ORG_ID } from "@/lib/demo";
 
 // Runs the real SQL files the way they'd be pasted into the Supabase SQL editor.
 const psql = (sql: string) =>
-  execFileSync("docker", ["exec", "-i", "supabase_db_novmack-usa", "psql", "-U", "postgres", "-v", "ON_ERROR_STOP=1", "-q"], { input: sql, stdio: ["pipe", "pipe", "pipe"] }).toString();
+  execFileSync("docker", ["exec", "-i", "supabase_db_abdirahman-usa", "psql", "-U", "postgres", "-v", "ON_ERROR_STOP=1", "-q"], { input: sql, stdio: ["pipe", "pipe", "pipe"] }).toString();
 const file = (name: string) => readFileSync(`supabase/demo/${name}`, "utf8");
 
 async function demoCounts() {

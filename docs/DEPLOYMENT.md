@@ -1,9 +1,9 @@
 # Deployment (Vercel + hosted Supabase)
 
-Code: https://github.com/abdirahmansheikh413/novmack-usa (public). Vercel builds `main`.
+Code: https://github.com/abdirahmansheikh413/abdirahman-usa (public). Vercel builds `main`.
 
 ## 1. Hosted Supabase project
-Project `novmack-usa`, ref `jvvugughqxdojtvqbwgj`, region `us-east-1`, URL `https://jvvugughqxdojtvqbwgj.supabase.co`.
+Project `abdirahman-usa`, ref `jvvugughqxdojtvqbwgj`, region `us-east-1`, URL `https://jvvugughqxdojtvqbwgj.supabase.co`.
 
 1. ✅ Created 2026-12-14; migrations `foundation` and `fleet` applied (`repairs_maintenance` applied 2026-12-15) (via the Supabase connector, so the hosted
    migration history uses its own timestamps, not the local filenames; apply future migrations the same way or
@@ -30,7 +30,7 @@ Project `novmack-usa`, ref `jvvugughqxdojtvqbwgj`, region `us-east-1`, URL `http
 `NEXT_PUBLIC_*` values are baked in at build time: redeploy after changing them.
 
 ## 3. Vercel project
-1. vercel.com/new → Import `abdirahmansheikh413/novmack-usa`. Framework: Next.js (auto). Root directory: `/`.
+1. vercel.com/new → Import `abdirahmansheikh413/abdirahman-usa`. Framework: Next.js (auto). Root directory: `/`.
 2. Add the variables above, then Deploy.
 3. After the first deploy, put the final URL into Supabase Site URL / Redirect URLs (step 1.2) and `NEXT_PUBLIC_SITE_URL`, then redeploy.
 
@@ -70,4 +70,4 @@ failed before it).
 
 ## Web address
 
-Production is `https://abdirahman-usa.vercel.app`. The original address, `novmack-usa.vercel.app`, is kept in Vercel → Domains as a 307 redirect to it, so older links keep working.
+Production is `https://abdirahman-usa.vercel.app` (Vercel project `abdirahman-usa`). The original address, `novmack-usa.vercel.app`, is kept in Vercel → Domains as a 307 redirect to it, so older links keep working.
