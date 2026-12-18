@@ -57,7 +57,7 @@ test("security headers are set", async ({ request }) => {
 
 test("PWA manifest and icons are served", async ({ request }) => {
   const m = await (await request.get("/manifest.webmanifest")).json();
-  expect(m.name).toBe("NovMack USA");
+  expect(m.name).toBe("Abdirahman USA");
   expect((await request.get("/icons/512.png")).headers()["content-type"]).toBe("image/png");
 });
 

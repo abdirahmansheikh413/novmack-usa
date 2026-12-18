@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "NovMack USA",
-    short_name: "NovMack",
+    name: "Abdirahman USA",
+    short_name: "Abdirahman",
     description: "Fleet, repair, maintenance and invoice management for commercial trucking.",
     id: "/",
     // Drivers land on their truck (saved for offline use); office users are sent on to the dashboard.

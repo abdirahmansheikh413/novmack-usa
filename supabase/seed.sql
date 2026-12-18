@@ -1,4 +1,4 @@
--- NovMack USA · DEVELOPMENT SEED · LOCAL ONLY
+-- Abdirahman USA · DEVELOPMENT SEED · LOCAL ONLY
 --
 -- Runs automatically after `npx supabase db reset`, right after demo/demo_company.sql (see
 -- config.jsonc → db.seed.sql_paths). It gives the demo logins a password so you can sign in with them

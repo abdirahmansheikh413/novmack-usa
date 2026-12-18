@@ -1,4 +1,4 @@
--- NovMack USA · REMOVE THE DEMO COMPANY
+-- Abdirahman USA · REMOVE THE DEMO COMPANY
 --
 -- Deletes the fictional demo company, everything in it, and its four logins. Safe to run on the live
 -- database: it only touches the fixed demo ids, and any company that only demo logins belong to

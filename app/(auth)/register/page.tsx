@@ -11,7 +11,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
     <>
       <h1 className="text-3xl font-extrabold">Create your account</h1>
       <p className="mt-2 mb-8 text-muted-foreground">
-        {token ? "Create an account to accept your invitation." : "Set up NovMack for your company."} Already registered?{" "}
+        {token ? "Create an account to accept your invitation." : "Set up Abdirahman for your company."} Already registered?{" "}
         <Link href={token ? `/login?next=/invite/${token}` : "/login"} className="font-medium text-primary hover:underline">
           Log in
         </Link>

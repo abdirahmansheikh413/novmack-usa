@@ -23,14 +23,14 @@ export function SiteHeader({ demo = false }: { demo?: boolean }) {
     <header className="sticky top-0 z-40 border-b border-white/10 bg-navy-950 text-white">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
         <Wordmark inverted />
-        <nav aria-label="Main" className="ml-6 hidden items-center gap-1 lg:flex">
+        <nav aria-label="Main" className="ml-6 hidden items-center gap-1 xl:flex">
           {NAV.map((n) => (
             <Link
               key={n.href}
               href={n.href}
               aria-current={path === n.href ? "page" : undefined}
               className={cn(
-                "rounded-md px-3 py-2 text-sm font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white",
+                "rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap text-white/75 transition-colors hover:bg-white/10 hover:text-white",
                 path === n.href && "bg-white/10 text-white",
               )}
             >
@@ -41,11 +41,11 @@ export function SiteHeader({ demo = false }: { demo?: boolean }) {
         <div className="ml-auto flex items-center gap-2">
           <ThemeToggle className="text-white hover:bg-white/10 hover:text-white" />
           {demo && (
-            <Link href="/try" className="hidden rounded-md px-3 py-2 text-sm font-medium text-white/85 hover:text-white md:block">
+            <Link href="/try" className="hidden rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap text-white/85 hover:text-white md:block">
               Try the demo
             </Link>
           )}
-          <Link href="/login" className="hidden rounded-md px-3 py-2 text-sm font-medium text-white/85 hover:text-white sm:block">
+          <Link href="/login" className="hidden rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap text-white/85 hover:text-white sm:block">
             Log in
           </Link>
           <Button asChild size="lg" className="hidden h-10 px-4 sm:inline-flex">
@@ -53,7 +53,7 @@ export function SiteHeader({ demo = false }: { demo?: boolean }) {
           </Button>
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon-lg" className="text-white hover:bg-white/10 hover:text-white lg:hidden" aria-label="Open menu">
+              <Button variant="ghost" size="icon-lg" className="text-white hover:bg-white/10 hover:text-white xl:hidden" aria-label="Open menu">
                 <Menu />
               </Button>
             </SheetTrigger>

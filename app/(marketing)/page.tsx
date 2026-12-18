@@ -66,7 +66,7 @@ export default function HomePage() {
       </Section>
 
       <Section tone="muted" id="how-it-works">
-        <SectionHeading title="How a repair moves through NovMack" lead="Every handoff is logged against the vehicle, so nothing depends on someone's memory." />
+        <SectionHeading title="How a repair moves through Abdirahman" lead="Every handoff is logged against the vehicle, so nothing depends on someone's memory." />
         <Steps items={STEPS} />
       </Section>
 
@@ -75,7 +75,7 @@ export default function HomePage() {
           <div>
             <SectionHeading
               title="A driver portal that works from the cab"
-              lead="Drivers install NovMack on their phone from the browser — no app store needed — and get large, simple controls."
+              lead="Drivers install Abdirahman on their phone from the browser — no app store needed — and get large, simple controls."
             />
             <Checklist
               className="mt-8"
@@ -119,7 +119,7 @@ export default function HomePage() {
           </div>
           <div id="demo" className="rounded-2xl border bg-card p-6 sm:p-8">
             <h2 className="text-2xl font-extrabold">Request a demo</h2>
-            <p className="mt-2 mb-6 text-muted-foreground">We&apos;ll walk you through NovMack with your own vehicles and workflow.</p>
+            <p className="mt-2 mb-6 text-muted-foreground">We&apos;ll walk you through Abdirahman with your own vehicles and workflow.</p>
             <DemoForm />
           </div>
         </div>

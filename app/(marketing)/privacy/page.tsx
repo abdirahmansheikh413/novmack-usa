@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Privacy policy" };
 export default function PrivacyPage() {
   return (
     <LegalPage title="Privacy policy" updated="December 13, 2026">
-      <p>This policy explains what information NovMack USA collects, how it is used and the choices you have.</p>
+      <p>This policy explains what information Abdirahman USA collects, how it is used and the choices you have.</p>
       <h2>Information we collect</h2>
       <ul>
         <li>Account details: name, email address, phone number and password (stored as a secure hash by our authentication provider).</li>
@@ -24,7 +24,7 @@ export default function PrivacyPage() {
       <h2>Who can see your data</h2>
       <p>Records belong to your organization and are visible only to its members according to their role. We do not sell personal information.</p>
       <h2>Service providers</h2>
-      <p>We use hosting, database and storage providers to run NovMack USA. They process data on our behalf under their own security commitments.</p>
+      <p>We use hosting, database and storage providers to run Abdirahman USA. They process data on our behalf under their own security commitments.</p>
       <h2>Retention and deletion</h2>
       <p>Organization data is kept while the account is active. Owners can request export or deletion by contacting us.</p>
       <h2>Contact</h2>
