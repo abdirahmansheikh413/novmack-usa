@@ -39,5 +39,5 @@ export async function GET(req: NextRequest) {
       i.id,
     ]),
   );
-  return csvResponse(`novmack-invoices-${todayISO()}.csv`, csv);
+  return csvResponse(`abdirahman-invoices-${todayISO()}.csv`, csv);
 }

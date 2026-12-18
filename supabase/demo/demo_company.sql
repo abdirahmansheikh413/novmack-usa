@@ -1,4 +1,4 @@
--- NovMack USA · DEMO COMPANY
+-- Abdirahman USA · DEMO COMPANY
 --
 -- Loads the fictional "Demo Fleet (fictional)" company with four logins. Safe to run on the live
 -- database: it only adds rows with the fixed demo ids below and skips itself if they already exist.

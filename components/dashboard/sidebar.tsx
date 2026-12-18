@@ -64,7 +64,7 @@ export function Sidebar({ items, orgName, initialCollapsed = false }: { items: I
         <Logo />
         {!collapsed && (
           <div className="min-w-0">
-            <p className="font-heading text-base leading-tight font-extrabold text-white [font-stretch:112%]">NovMack</p>
+            <p className="font-heading text-base leading-tight font-extrabold text-white [font-stretch:112%]">Abdirahman</p>
             <p className="truncate text-xs text-sidebar-foreground/60">{orgName}</p>
           </div>
         )}

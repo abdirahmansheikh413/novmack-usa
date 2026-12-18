@@ -10,11 +10,11 @@ const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: 
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
-  title: { default: "NovMack USA — Fleet management platform", template: "%s · NovMack USA" },
+  title: { default: "Abdirahman USA — Fleet management platform", template: "%s · Abdirahman USA" },
   description:
     "Centralized vehicle management, streamlined repairs, digital invoices and maintenance tracking for commercial fleets.",
-  applicationName: "NovMack USA",
-  appleWebApp: { capable: true, title: "NovMack", statusBarStyle: "black-translucent" },
+  applicationName: "Abdirahman USA",
+  appleWebApp: { capable: true, title: "Abdirahman", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {

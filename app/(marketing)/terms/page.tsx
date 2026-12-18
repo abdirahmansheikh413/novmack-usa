@@ -6,11 +6,11 @@ export const metadata: Metadata = { title: "Terms of service" };
 export default function TermsPage() {
   return (
     <LegalPage title="Terms of service" updated="December 13, 2026">
-      <p>These terms govern use of the NovMack USA platform by organizations and the people they invite.</p>
+      <p>These terms govern use of the Abdirahman USA platform by organizations and the people they invite.</p>
       <h2>Accounts</h2>
       <p>You must provide accurate information and keep your password confidential. Organization owners are responsible for the members they invite and the roles they assign.</p>
       <h2>Your data</h2>
-      <p>Your organization owns the records it enters. You grant NovMack USA permission to store and process them only to provide the service.</p>
+      <p>Your organization owns the records it enters. You grant Abdirahman USA permission to store and process them only to provide the service.</p>
       <h2>Acceptable use</h2>
       <ul>
         <li>Do not upload unlawful content or content you have no right to share.</li>

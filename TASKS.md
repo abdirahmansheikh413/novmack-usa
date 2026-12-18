@@ -1,4 +1,4 @@
-# NovMack USA — Phase 1 tasks
+# Abdirahman USA — Phase 1 tasks
 
 Status: **Milestone 4 complete — awaiting review before Milestone 5.**
 
@@ -10,7 +10,7 @@ Status: **Milestone 4 complete — awaiting review before Milestone 5.**
 
 ## Milestone 1 — Foundation
 - [x] `git init`, Next.js app (App Router, TS strict, Tailwind, ESLint), no `src/` folder, per brief
-- [x] shadcn/ui init; NovMack theme tokens (navy / electric blue / white), light + dark
+- [x] shadcn/ui init; Abdirahman theme tokens (navy / electric blue / white), light + dark
 - [x] Supabase local stack (`supabase init`, Docker) and client helpers (browser, server, admin, proxy)
 - [x] Migration 0001: extensions, `app` helper functions, enums, organizations, profiles, memberships, invitations, audit_logs, demo_requests + RLS
 - [x] Public site: Home, Features, Fleet Solutions, Driver Solutions, About, Contact, Request a Demo, Login, Register, Privacy, Terms + 404

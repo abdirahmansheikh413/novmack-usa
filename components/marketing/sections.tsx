@@ -57,7 +57,7 @@ export function FeatureCard({ icon: Icon, title, body }: { icon: LucideIcon; tit
   );
 }
 
-export function CtaBand({ title = "See NovMack on your own fleet", lead = "A 30-minute walkthrough with your vehicles, your repair shops and your paperwork." }) {
+export function CtaBand({ title = "See Abdirahman on your own fleet", lead = "A 30-minute walkthrough with your vehicles, your repair shops and your paperwork." }) {
   return (
     <Section tone="navy">
       <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">

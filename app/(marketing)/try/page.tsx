@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { DEMO_ACCOUNTS, DEMO_ROLES, demoEnabled, type DemoRole } from "@/lib/demo";
 import { startDemo } from "./actions";
 
-export const metadata: Metadata = { title: "Try the demo", description: "Look around NovMack USA with a fictional sample fleet." };
+export const metadata: Metadata = { title: "Try the demo", description: "Look around Abdirahman USA with a fictional sample fleet." };
 
 const ICONS: Record<DemoRole, typeof Truck> = { owner: Building2, manager: ClipboardList, accountant: Calculator, driver: Truck };
 const ERRORS: Record<string, string> = {

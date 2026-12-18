@@ -4,7 +4,7 @@ export function LegalPage({ title, updated, children }: { title: string; updated
   return (
     <Container className="max-w-3xl py-14 sm:py-20">
       <p role="note" className="mb-8 rounded-lg border border-warning/50 bg-warning/10 px-4 py-3 text-sm font-medium">
-        Draft — this document has not been reviewed by a lawyer and must be reviewed before NovMack USA is offered to customers.
+        Draft — this document has not been reviewed by a lawyer and must be reviewed before Abdirahman USA is offered to customers.
       </p>
       <h1 className="text-4xl font-extrabold">{title}</h1>
       <p className="mt-2 text-sm text-muted-foreground">Last updated {updated}</p>

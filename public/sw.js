@@ -1,4 +1,4 @@
-// NovMack USA service worker.
+// Abdirahman USA service worker.
 //
 // What it keeps on the phone:
 // - The app shell: build files (hashed, never change), icons and the offline page.
@@ -7,7 +7,7 @@
 //   the saved copy is used only when the network fails. Deleted on sign-out.
 //
 // What it never keeps: office pages, API responses, files, or anything for a signed-out user.
-const SHELL = "novmack-shell-v2";
+const SHELL = "novmack-shell-v3";
 const PAGES = "novmack-driver-pages-v1";
 const OFFLINE = "/offline";
 const DRIVER_PAGES = ["/driver", "/driver/report", "/driver/receipt"];

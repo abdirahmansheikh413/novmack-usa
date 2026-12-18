@@ -28,7 +28,7 @@ export default async function ShopsPage() {
           <ArrowLeft className="size-4" aria-hidden /> Repairs
         </Link>
         <h1 className="text-3xl font-extrabold">Repair shops</h1>
-        <p className="mt-1 text-muted-foreground">The shops you send trucks to. NovMack doesn&apos;t list or recommend shops; these are yours.</p>
+        <p className="mt-1 text-muted-foreground">The shops you send trucks to. Abdirahman doesn&apos;t list or recommend shops; these are yours.</p>
       </div>
       <section aria-labelledby="add" className="rounded-2xl border bg-card p-6">
         <h2 id="add" className="mb-4 text-lg font-bold">

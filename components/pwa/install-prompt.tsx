@@ -21,7 +21,7 @@ function currentPlatform(): InstallPlatform | null {
 }
 
 /**
- * "Install NovMack on this phone". Chrome/Edge/Android get a one-tap Install button (the browser's
+ * "Install Abdirahman on this phone". Chrome/Edge/Android get a one-tap Install button (the browser's
  * own prompt); iPhone/iPad Safari has no prompt, so it shows the two taps to do it by hand.
  * Hidden when already installed, on desktop browsers without install support, or for 30 days after "Not now".
  */
@@ -67,7 +67,7 @@ export function InstallPrompt({ className }: { className?: string }) {
         <X aria-hidden />
       </Button>
       <h2 id="install-h" className="flex items-center gap-2 pr-10 text-lg font-bold">
-        <Download className="size-5 text-primary" aria-hidden /> Install NovMack on this phone
+        <Download className="size-5 text-primary" aria-hidden /> Install Abdirahman on this phone
       </h2>
       <p className="text-sm text-muted-foreground">Opens full screen from your home screen, and lets you report problems and send receipts even with no signal.</p>
       {mode === "prompt" ? (

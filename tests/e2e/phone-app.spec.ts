@@ -63,11 +63,11 @@ test("with no signal a driver saves a report and a receipt on the phone; both se
   await expect(d).toHaveURL(/\/driver$/);
 
   // iPhone Safari gets the two-step install help; "Not now" hides it.
-  await expect(d.getByRole("heading", { name: "Install NovMack on this phone" })).toBeVisible();
+  await expect(d.getByRole("heading", { name: "Install Abdirahman on this phone" })).toBeVisible();
   const axe = await new AxeBuilder({ page: d }).withTags(["wcag2a", "wcag2aa"]).analyze();
   expect(axe.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
   await d.getByRole("button", { name: "Not now" }).click();
-  await expect(d.getByRole("heading", { name: "Install NovMack on this phone" })).toBeHidden();
+  await expect(d.getByRole("heading", { name: "Install Abdirahman on this phone" })).toBeHidden();
 
   // The service worker keeps the driver pages (and their files) ready for no signal.
   await d.waitForFunction(

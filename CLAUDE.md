@@ -1,4 +1,4 @@
-# NovMack USA — engineering standards
+# Abdirahman USA — engineering standards
 
 Fleet management SaaS for commercial trucking: vehicles, drivers, repairs, maintenance, invoices, expenses.
 Phase 1 = functional MVP. See `docs/REQUIREMENTS.md` for scope and `TASKS.md` for progress.

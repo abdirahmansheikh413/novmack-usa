@@ -10,7 +10,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <>
       <h1 className="text-3xl font-extrabold">Log in</h1>
       <p className="mt-2 mb-8 text-muted-foreground">
-        New to NovMack?{" "}
+        New to Abdirahman?{" "}
         <Link href="/register" className="font-medium text-primary hover:underline">
           Create an account
         </Link>

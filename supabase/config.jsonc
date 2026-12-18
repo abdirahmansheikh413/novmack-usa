@@ -282,14 +282,14 @@
       //   "sender_name": "Admin"
       // },
 
-      // NovMack templates link to /auth/confirm with a token hash, so links work on any device.
+      // Abdirahman templates link to /auth/confirm with a token hash, so links work on any device.
       "template": {
         "confirmation": {
-          "subject": "Confirm your NovMack USA account",
+          "subject": "Confirm your Abdirahman USA account",
           "content_path": "./supabase/templates/confirmation.html"
         },
         "recovery": {
-          "subject": "Reset your NovMack USA password",
+          "subject": "Reset your Abdirahman USA password",
           "content_path": "./supabase/templates/recovery.html"
         }
       },

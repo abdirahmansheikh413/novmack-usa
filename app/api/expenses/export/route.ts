@@ -37,5 +37,5 @@ export async function GET(req: NextRequest) {
       csvMoney(r.total_cents),
     ]),
   );
-  return csvResponse(`novmack-expenses-${range.from}-to-${range.to}.csv`, csv);
+  return csvResponse(`abdirahman-expenses-${range.from}-to-${range.to}.csv`, csv);
 }
